@@ -1,6 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 import {informationBoxBlockMember} from './informationBox'
+import {editorialTableBlockMember} from './editorialTable'
 import {expandableSectionBlockMember} from './expandableSection'
 import {readAlsoBlockMember} from './readAlso'
 import {searchKeywordsField} from './searchKeywords'
@@ -333,6 +334,7 @@ export const publicInformationGuide = defineType({
           ],
         }),
         defineArrayMember({type: 'editorialChart'}),
+        editorialTableBlockMember,
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),
         defineArrayMember({type: 'yrWeather'}),

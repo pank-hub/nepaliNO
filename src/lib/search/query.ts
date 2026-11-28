@@ -28,6 +28,9 @@ export const SHARED_SEARCH_QUERY = `
     "supplementaryText": body[_type in ["informationBox", "expandableSection"]] {
       title, "text": pt::text(body)
     },
+    "tableText": body[_type == "editorialTable"] {
+      title, caption, rows[] { cells }
+    },
     "descriptionText": pt::text(description)
   }
 `
