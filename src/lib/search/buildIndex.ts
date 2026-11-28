@@ -29,6 +29,7 @@ export interface SearchSourceDocument {
   otherCoverage?: string
   bodyText?: string
   supplementaryText?: {title?: string; text?: string}[]
+  tableText?: {title?: string; caption?: string; rows?: {cells?: string[]}[]}[]
   descriptionText?: string
 }
 
@@ -92,6 +93,9 @@ export const buildSearchIndex = (
       bodyTerms: searchTerms(normalizeSearchText(parts(
         source.bodyText,
         ...(source.supplementaryText ?? []).map((block) => parts(block.title, block.text)),
+        ...(source.tableText ?? []).map((tbl) =>
+          parts(tbl.title, tbl.caption, ...(tbl.rows ?? []).flatMap((row) => row.cells ?? [])),
+        ),
       ))),
       descriptionTerms: searchTerms(normalizeSearchText(source.descriptionText ?? '')),
       categoryTerms: searchTerms(normalizeSearchText(type === 'news' && label(labels.news.categories, source.category) ?

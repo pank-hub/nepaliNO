@@ -2,6 +2,7 @@ import {aiTransparencyPage} from './aiTransparencyPage'
 import {articleSummary} from './articleSummary'
 import {directoryListing} from './directoryListing'
 import {editorialChart} from './editorialChart'
+import {editorialTable} from './editorialTable'
 import {expandableSection} from './expandableSection'
 import {forumCompanionAutomation} from './forumCompanionAutomation'
 import {forumTopicReference} from './forumTopicReference'
@@ -37,6 +38,7 @@ export const schemaTypes = [
   communityEvent,
   directoryListing,
   editorialChart,
+  editorialTable,
   expandableSection,
   informationBox,
   mapLocation,

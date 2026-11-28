@@ -82,6 +82,9 @@ jobs:
       - name: Test information box
         run: npm run test:information-box
 
+      - name: Test editorial table
+        run: npm run test:editorial-table
+
       - name: Test Topic slug validation
         run: npm run test:topic-slug
 

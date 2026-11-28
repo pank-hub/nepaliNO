@@ -1,0 +1,14 @@
+---
+import EditorialTable from "./EditorialTable.astro";
+import type { EditorialTableInput } from "../../lib/editorialTable/normalize.ts";
+
+interface Props {
+  node: EditorialTableInput;
+  index?: number;
+  isInline?: boolean;
+}
+
+const { node, index } = Astro.props;
+---
+
+<EditorialTable node={node} index={index} language="nb" />

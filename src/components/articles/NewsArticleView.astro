@@ -5,6 +5,8 @@ import {VisualEditing} from '@sanity/astro/visual-editing'
 import SanityPortableImage from '../../components/SanityPortableImage.astro'
 import EditorialChartNe from '../../components/content/EditorialChartNe.astro'
 import EditorialChartNb from '../../components/content/EditorialChartNb.astro'
+import EditorialTableNe from '../../components/content/EditorialTableNe.astro'
+import EditorialTableNb from '../../components/content/EditorialTableNb.astro'
 import ExpandableSectionNe from '../../components/content/ExpandableSectionNe.astro'
 import ExpandableSectionNb from '../../components/content/ExpandableSectionNb.astro'
 import InformationBoxNe from '../../components/content/InformationBoxNe.astro'
@@ -29,6 +31,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import {urlFor} from '../../lib/sanity/image'
 import {buildNewsArticleStructuredData} from '../../lib/structuredData/newsArticle'
 import type {EditorialChartInput} from '../../lib/editorialChart/types'
+import type {EditorialTableInput} from '../../lib/editorialTable/normalize.ts'
 import type {InformationBoxInput} from '../../lib/informationBox/normalize.ts'
 import type {ArticleSummaryInput} from '../../lib/articleSummary/normalize.ts'
 import type {ReadAlsoInput} from '../../lib/readAlso/normalize.ts'
@@ -111,6 +114,7 @@ export interface NewsArticle {
         crop?: unknown
       }
     | (EditorialChartInput & {_type: 'editorialChart'; _key?: string})
+    | (EditorialTableInput & {_type: 'editorialTable'; _key?: string})
     | (InformationBoxInput & {_type: 'informationBox'; _key?: string})
     | (LocationMapBlock & {_type: 'locationMap'; _key?: string})
     | (YrWeatherBlockInput & {_type: 'yrWeather'; _key?: string})
@@ -180,6 +184,7 @@ const portableTextComponents = {
   type: {
     image: SanityPortableImage,
     editorialChart: language === 'ne' ? EditorialChartNe : EditorialChartNb,
+    editorialTable: language === 'ne' ? EditorialTableNe : EditorialTableNb,
     informationBox: language === 'ne' ? InformationBoxNe : InformationBoxNb,
     locationMap: language === 'ne' ? LocationMapNe : LocationMapNb,
     yrWeather: language === 'ne' ? YrWeatherNe : YrWeatherNb,

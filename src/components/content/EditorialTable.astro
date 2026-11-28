@@ -1,0 +1,216 @@
+---
+import type { SupportedLanguage } from "../../i18n/config";
+import {
+  normalizeEditorialTable,
+  type EditorialTableInput,
+} from "../../lib/editorialTable/normalize.ts";
+
+interface Props {
+  node: EditorialTableInput;
+  language: SupportedLanguage | string;
+  index?: number;
+}
+
+const { node, language, index = 0 } = Astro.props;
+const table = normalizeEditorialTable(node, index);
+const titleId = table?.title ? `editorial-table-title-${table.idSuffix}` : undefined;
+const needsScrollRegion = (table?.columnCount ?? 0) > 2;
+---
+
+{
+  table && (
+    <figure
+      class="editorial-table"
+      aria-labelledby={titleId}
+      data-language={language}
+    >
+      {table.title && (
+        <p class="editorial-table__title" id={titleId}>
+          {table.title}
+        </p>
+      )}
+      <div
+        class="editorial-table__scroll"
+        tabindex={needsScrollRegion ? 0 : undefined}
+        role={needsScrollRegion ? "region" : undefined}
+        aria-labelledby={needsScrollRegion && titleId ? titleId : undefined}
+      >
+        <table
+          class="editorial-table__table"
+          data-columns={table.columnCount}
+          data-emphasize-first={table.emphasizeFirstColumn ? "true" : "false"}
+        >
+          {table.headerRow && (
+            <thead>
+              <tr>
+                {table.headerRow.map((cell) => (
+                  <th scope="col">{cell}</th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          {table.bodyRows.length > 0 && (
+            <tbody>
+              {table.bodyRows.map((row) => (
+                <tr>
+                  {row.map((cell, colIndex) =>
+                    colIndex === 0 &&
+                    table.emphasizeFirstColumn &&
+                    table.columnCount > 1 ? (
+                      <th scope="row">{cell}</th>
+                    ) : (
+                      <td>{cell}</td>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          )}
+        </table>
+      </div>
+      {table.caption && (
+        <figcaption class="editorial-table__caption">
+          {table.caption}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+<style>
+  .editorial-table {
+    max-width: 100%;
+    margin-block: 1.75rem;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .editorial-table__title {
+    margin: 0 0 0.65rem;
+    color: var(--civic-deep);
+    font-family: inherit;
+    font-size: 1.12em;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  :global(html[lang="ne"]) .editorial-table__title {
+    font-weight: 600;
+    line-height: 1.5;
+    text-wrap: wrap;
+  }
+
+  .editorial-table__scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .editorial-table__scroll:focus-visible {
+    outline: 0.18rem solid var(--focus);
+    outline-offset: 0.2rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .editorial-table__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: inherit;
+    font-size: 0.94em;
+    line-height: 1.6;
+    text-align: start;
+    color: var(--text);
+  }
+
+  :global(html[lang="ne"]) .editorial-table__table {
+    font-size: 0.96em;
+    line-height: 1.75;
+  }
+
+  .editorial-table__table th,
+  .editorial-table__table td {
+    padding: 0.85rem 1.25rem 0.85rem 0;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    white-space: pre-line;
+  }
+
+  .editorial-table__table th:last-child,
+  .editorial-table__table td:last-child {
+    padding-inline-end: 0;
+  }
+
+  .editorial-table__table thead th {
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-weight: 600;
+    vertical-align: bottom;
+  }
+
+  .editorial-table__table tbody th,
+  .editorial-table__table tbody td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .editorial-table__table tbody th[scope="row"] {
+    color: var(--civic-deep);
+    font-weight: 650;
+  }
+
+  :global(html[lang="ne"]) .editorial-table__table tbody th[scope="row"] {
+    font-weight: 600;
+  }
+
+  .editorial-table__table[data-columns="2"] > thead > tr > :first-child,
+  .editorial-table__table[data-columns="2"] > tbody > tr > :first-child {
+    width: 34%;
+    min-width: 8.5rem;
+  }
+
+  .editorial-table__table:not([data-columns="1"]):not([data-columns="2"]) th,
+  .editorial-table__table:not([data-columns="1"]):not([data-columns="2"]) td {
+    min-width: 7.5rem;
+  }
+
+  .editorial-table__caption {
+    margin-block-start: 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.85em;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 36rem) {
+    .editorial-table__table th,
+    .editorial-table__table td {
+      padding: 0.7rem 0.85rem 0.7rem 0;
+    }
+
+    .editorial-table__table[data-columns="2"] > thead > tr > :first-child,
+    .editorial-table__table[data-columns="2"] > tbody > tr > :first-child {
+      width: 38%;
+      min-width: 6.5rem;
+    }
+  }
+
+  @media print {
+    .editorial-table__scroll {
+      overflow: visible;
+    }
+
+    .editorial-table__table {
+      font-size: 9.5pt;
+      color: #000;
+    }
+
+    .editorial-table__table thead th,
+    .editorial-table__table tbody th,
+    .editorial-table__table tbody td {
+      border-bottom-color: #000;
+      color: #000;
+    }
+  }
+</style>
