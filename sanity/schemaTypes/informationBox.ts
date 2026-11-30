@@ -40,6 +40,42 @@ export const informationBox = defineType({
       validation: (rule) => rule.max(80),
     }),
     defineField({
+      name: 'image',
+      title: 'Photo (optional)',
+      type: 'image',
+      description:
+        'Optional portrait or contextual photo shown inside the box (for example, a person or institution being explained).',
+      options: {
+        hotspot: true,
+      },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string',
+          description: 'Describe the image for accessibility and search engines.',
+          validation: (rule) =>
+            rule.custom((alt, context) => {
+              const parent = context.parent as {asset?: unknown} | undefined
+              if (parent?.asset && (typeof alt !== 'string' || !alt.trim())) {
+                return 'Alternative text is required when a photo is attached.'
+              }
+              return true
+            }),
+        }),
+        defineField({
+          name: 'caption',
+          title: 'Caption',
+          type: 'string',
+        }),
+        defineField({
+          name: 'credit',
+          title: 'Image Credit',
+          type: 'string',
+        }),
+      ],
+    }),
+    defineField({
       name: 'body',
       title: 'Content',
       type: 'array',
@@ -79,10 +115,11 @@ export const informationBox = defineType({
     }),
   ],
   preview: {
-    select: {title: 'title', body: 'body'},
-    prepare({title, body}) {
+    select: {title: 'title', body: 'body', media: 'image'},
+    prepare({title, body, media}) {
       return {
         title: title || firstPlainText(body) || 'Empty information box',
+        media,
       }
     },
   },

@@ -7,12 +7,23 @@ export interface InformationBoxInput {
   _key?: unknown
   variant?: unknown
   title?: unknown
+  image?: unknown
   body?: unknown
+}
+
+export interface NormalizedInformationBoxImage {
+  asset: Record<string, unknown>
+  alt: string
+  caption?: string
+  credit?: string
+  hotspot?: Record<string, unknown>
+  crop?: Record<string, unknown>
 }
 
 export interface NormalizedInformationBox {
   variant: InformationBoxVariant
   title?: string
+  image?: NormalizedInformationBoxImage
   // Sanitized Portable Text blocks; never empty.
   body: Record<string, unknown>[]
   idSuffix: string
@@ -69,6 +80,23 @@ export const createInformationBoxIdSuffix = (input: unknown, index = 0): string 
   return key.replace(/[^a-zA-Z0-9_-]/g, '') || `i${index}`
 }
 
+const normalizeBoxImage = (value: unknown): NormalizedInformationBoxImage | undefined => {
+  if (!isRecord(value) || !isRecord(value.asset)) return undefined
+  const asset = value.asset
+  const hasAssetId =
+    text(asset._ref) || text(asset._id) || text(asset.url)
+  if (!hasAssetId) return undefined
+
+  return {
+    asset,
+    alt: text(value.alt) ?? '',
+    caption: text(value.caption),
+    credit: text(value.credit),
+    ...(isRecord(value.hotspot) ? {hotspot: value.hotspot} : {}),
+    ...(isRecord(value.crop) ? {crop: value.crop} : {}),
+  }
+}
+
 export const normalizeInformationBox = (
   input: unknown,
   index = 0,
@@ -82,9 +110,12 @@ export const normalizeInformationBox = (
     : []
   if (!body.length) return undefined
 
+  const image = normalizeBoxImage(source.image)
+
   return {
     variant: normalizeVariant(source.variant),
     title: text(source.title),
+    ...(image ? {image} : {}),
     body,
     idSuffix: createInformationBoxIdSuffix(input, index),
   }
