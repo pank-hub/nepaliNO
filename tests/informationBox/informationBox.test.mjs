@@ -142,7 +142,29 @@ test('schema variants match the frontend variants and the field is required radi
   assert.match(source, /layout: 'radio'/)
   assert.match(source, /initialValue: 'important'/)
   assert.match(source, /rule\.max\(80\)/)
-  assert.doesNotMatch(source, /type: 'image'|type: 'editorialChart'|value: 'h[1-6]'/)
+  assert.match(source, /name: 'image'/)
+  assert.doesNotMatch(source, /type: 'editorialChart'|value: 'h[1-6]'/)
+})
+
+test('optional box image is normalized when asset is valid and omitted otherwise', () => {
+  assert.equal(normalizeInformationBox(box()).image, undefined)
+  assert.equal(normalizeInformationBox(box({image: {alt: 'Missing asset'}})).image, undefined)
+  assert.equal(normalizeInformationBox(box({image: {asset: {}}})).image, undefined)
+
+  const withImage = normalizeInformationBox(
+    box({
+      image: {
+        asset: {_type: 'reference', _ref: 'image-abc123-800x600-jpg'},
+        alt: 'Sylvi Listhaug',
+        caption: 'सिल्भी लिस्तहाउग',
+        credit: 'तस्बिर: Stortinget',
+      },
+    }),
+  )
+  assert.equal(withImage.image.asset._ref, 'image-abc123-800x600-jpg')
+  assert.equal(withImage.image.alt, 'Sylvi Listhaug')
+  assert.equal(withImage.image.caption, 'सिल्भी लिस्तहाउग')
+  assert.equal(withImage.image.credit, 'तस्बिर: Stortinget')
 })
 
 test('both pages register the renderer', async () => {
