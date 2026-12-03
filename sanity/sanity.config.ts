@@ -9,6 +9,11 @@ import {
   legacyNewsCategory,
   newsCategoryFilter,
 } from './schemaTypes/newsCategories'
+import {
+  publicInformationGuideByTopicTemplateId,
+  publicInformationGuideTopicFilter,
+  publicInformationGuideTopics,
+} from './schemaTypes/publicInformationGuideTopics'
 
 export default defineConfig([
   {
@@ -129,7 +134,43 @@ export default defineConfig([
               S.divider(),
               S.listItem()
                 .title('Public Information Guides')
-                .child(S.documentTypeList('publicInformationGuide')),
+                .child(
+                  S.list()
+                    .title('Public Information Guides')
+                    .items([
+                      S.listItem()
+                        .title('All Guides')
+                        .child(S.documentTypeList('publicInformationGuide')),
+                      S.listItem()
+                        .title('Guides by Topic')
+                        .child(
+                          S.list()
+                            .title('Guides by Topic')
+                            .items(
+                              publicInformationGuideTopics.map(({title, value}) =>
+                                S.listItem()
+                                  .id(`guide-topic-${value}`)
+                                  .title(title)
+                                  .child(
+                                    S.documentList()
+                                      .id(`guide-topic-${value}`)
+                                      .title(title)
+                                      .schemaType('publicInformationGuide')
+                                      .apiVersion('2026-03-01')
+                                      .filter(publicInformationGuideTopicFilter)
+                                      .params({topic: value})
+                                      .initialValueTemplates([
+                                        S.initialValueTemplateItem(
+                                          publicInformationGuideByTopicTemplateId,
+                                          {topic: value},
+                                        ),
+                                      ]),
+                                  ),
+                              ),
+                            ),
+                        ),
+                    ]),
+                ),
               S.listItem()
                 .title('Public Information Topics')
                 .child(S.documentTypeList('publicInformationTopic')),
@@ -156,6 +197,18 @@ export default defineConfig([
     ],
     schema: {
       types: schemaTypes,
+      templates: (prev) => [
+        ...prev,
+        {
+          id: publicInformationGuideByTopicTemplateId,
+          title: 'Public Information Guide',
+          schemaType: 'publicInformationGuide',
+          parameters: [{name: 'topic', type: 'string'}],
+          value: (params: {topic: string}) => ({
+            topic: params.topic,
+          }),
+        },
+      ],
     },
   },
   {
