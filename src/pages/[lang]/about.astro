@@ -10,30 +10,180 @@ interface PageCopy {
   title: string
   description: string
   eyebrow: string
-  sections: Array<{heading: string; paragraphs: string[]}>
+  sections: Array<{heading: string; paragraphs?: string[]; items?: string[]}>
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function formatTrustText(text: string): string {
+  const escaped = escapeHtml(text)
+  const withBold = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  return withBold.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, label: string, href: string) => {
+    const isInternal = href.startsWith('/')
+    const isExternal = href.startsWith('https://') || href.startsWith('http://')
+    const isMailto = href.startsWith('mailto:')
+    if (!isInternal && !isExternal && !isMailto) {
+      return `${label} (${href})`
+    }
+    const externalAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''
+    return `<a href="${href}"${externalAttrs}>${label}</a>`
+  })
 }
 
 const copy: Record<SupportedLanguage, PageCopy> = {
   ne: {
     title: 'हाम्रो बारेमा',
-    description: 'nepali.no नर्वेमा रहेका नेपाली समुदायका लागि भरपर्दो जानकारी, समाचार, कार्यक्रम र सहभागिताका अवसरहरू एकै ठाउँमा जोड्ने सार्वजनिक हितको डिजिटल मञ्च हो।',
+    description: 'nepali.no नर्वेमा बसोबास गर्ने नेपाली समुदायलाई भरपर्दो जानकारी, समाचार र अवसरहरूसँग जोड्ने एक स्वतन्त्र तथा नर्वेमा आधिकारिक रूपमा दर्ता भएको गैर-नाफामूलक संस्था (Frivillig organisasjon) हो।',
     eyebrow: 'nepali.no परिचय',
     sections: [
-      {heading: 'हाम्रो उद्देश्य', paragraphs: ['नर्वेमा बसोबास गर्ने नेपालीभाषी व्यक्ति, परिवार, विद्यार्थी, कामदार, युवा तथा समुदायका संस्थाहरूलाई उपयोगी र बुझ्न सजिलो जानकारी उपलब्ध गराउनु nepali.no को मुख्य उद्देश्य हो।', 'हामी समाचार, सरकारी स्रोतमा आधारित सार्वजनिक जानकारी, कार्यक्रम, समुदाय निर्देशिका र जिम्मेवार सामुदायिक सहभागितालाई स्पष्ट र व्यवस्थित रूपमा प्रस्तुत गर्न चाहन्छौँ।']},
-      {heading: 'सम्पादकीय जिम्मेवारी', paragraphs: ['nepali.no कुनै नर्वेली सरकारी निकाय होइन। सार्वजनिक सेवा, आप्रवासन, कर, स्वास्थ्य, शिक्षा वा अन्य नियमसम्बन्धी सामग्री तयार गर्दा सम्बन्धित आधिकारिक स्रोतलाई आधार बनाइन्छ र पाठकलाई अन्तिम तथा अद्यावधिक जानकारीका लागि जिम्मेवार निकायको वेबसाइट हेर्न आग्रह गरिन्छ।', 'समाचार र जानकारीमूलक सामग्री सम्पादकीय रूपमा व्यवस्थापन गरिन्छ। कार्यक्रम, निर्देशिका र समुदायबाट प्राप्त सुझावहरू समीक्षा नगरी सार्वजनिक गरिँदैनन्। फोरममा व्यक्त विचार र अनुभवलाई प्रमाणित समाचार वा आधिकारिक मार्गदर्शनका रूपमा प्रस्तुत गरिँदैन।']},
-      {heading: 'भाषा र पहुँच', paragraphs: ['नेपाली र नर्वेजियन बोकमोल nepali.no का मुख्य सार्वजनिक भाषाहरू हुन्। सम्भव भएसम्म सामग्रीलाई मोबाइलमैत्री, स्पष्ट र पहुँचयोग्य बनाउने लक्ष्य राखिएको छ।', 'अंग्रेजी भाषा हाल चयनित सेवा र आवश्यक स्रोत जानकारीमा सीमित छ। यसलाई पूर्ण तेस्रो वेबसाइट भाषाका रूपमा प्रस्तुत गरिएको छैन।']},
-      {heading: 'समुदायका लागि विकसित', paragraphs: ['nepali.no नर्वेको नेपाली समुदायको दीर्घकालीन डिजिटल पूर्वाधार निर्माण गर्ने उद्देश्यले विकसित भइरहेको छ। प्लेटफर्मको संरचना, सुरक्षा, गोपनीयता, भाषा गुणस्तर र सम्पादकीय विश्वसनीयतालाई चरणबद्ध रूपमा परीक्षण र सुधार गरिन्छ।', 'सुझाव, सुधार वा सहकार्यसम्बन्धी प्रश्नका लागि सम्पर्क पृष्ठ प्रयोग गर्न सक्नुहुन्छ।']},
+      {
+        heading: 'हाम्रो उद्देश्य र लक्ष्य',
+        paragraphs: [
+          'नर्वेमा बसोबास गर्ने सम्पूर्ण नेपालीभाषीलाई दैनिक जीवनमा आवश्यक पर्ने उपयोगी र प्रामाणिक जानकारी सहज रूपमा उपलब्ध गराउनु हाम्रो प्रमुख लक्ष्य हो।',
+          'हामी समाचार, आधिकारिक सरकारी स्रोतहरूमा आधारित मार्गदर्शन, सामुदायिक कार्यक्रमहरू र निर्देशिकाहरूलाई व्यवस्थित रूपमा प्रस्तुत गरी नेपाली समुदायको सशक्तीकरण र सूचनामा पहुँच बढाउन प्रतिबद्ध छौँ।',
+        ],
+      },
+      {
+        heading: 'nepali.no मा के-के उपलब्ध छ?',
+        paragraphs: [
+          'नर्वेको जीवन, नियम र सामुदायिक गतिविधिसँग सम्बन्धित जानकारी एउटै ठाउँमा सहज रूपमा पाउन सकियोस् भनेर हामीले निम्न सेवाहरू सञ्चालन गरेका छौँ:',
+        ],
+        items: [
+          '**[समाचार](/ne/news/):** नर्वेका महत्त्वपूर्ण समसामयिक घटनाक्रम र नीतिगत परिवर्तनहरूको नेपाली समुदायका लागि सान्दर्भिक प्रस्तुति।',
+          '**[मार्गदर्शन](/ne/info/):** UDI, NAV, Skatteetaten, Helsenorge लगायतका आधिकारिक नर्वेली निकायका स्रोतमा आधारित व्यावहारिक गाइडहरू।',
+          '**[फोरम](https://forum.nepali.no/):** नर्वेमा बसोबास गर्ने नेपालीहरूबीच अनुभव साटासाट, प्रश्नोत्तर र सामुदायिक छलफलको खुला मञ्च।',
+          '**[कार्यक्रम](/ne/events/) र [डाइरेक्टरी](/ne/directory/):** स्थानीय सामुदायिक कार्यक्रम, नेपाली संघसंस्था, व्यवसाय र उपयोगी सेवाहरूको व्यवस्थित सूची।',
+          '**[निःशुल्क विज्ञापन](/ne/classifieds/):** कोठाभाडा, रोजगारी, किनबेच र समुदायभित्रका अन्य व्यावहारिक अवसरहरूको निःशुल्क सूचना।',
+          '**[तथ्याङ्क](/ne/stats/):** नर्वेमा बसोबास गर्ने नेपाली समुदायसम्बन्धी आधिकारिक तथ्याङ्क र विश्लेषण।',
+        ],
+      },
+      {
+        heading: 'सम्पादकीय नीति र स्वतन्त्रता',
+        paragraphs: [
+          'nepali.no कुनै सरकारी निकाय होइन। साथै, यो कुनै राजनीतिक दल, धार्मिक समूह वा व्यावसायिक स्वार्थसँग आबद्ध नरहेको पूर्णतः स्वतन्त्र सामुदायिक पहल हो।',
+          'हामी सार्वजनिक सेवा, आप्रवासन, कर, स्वास्थ्य र शिक्षा जस्ता विषयहरूमा नर्वेका आधिकारिक सरकारी स्रोतहरूलाई आधार मानेर सामग्री तयार गर्छौँ। यद्यपि, कुनै पनि कानुनी वा औपचारिक निर्णयका लागि सम्बन्धित सरकारी निकायको आधिकारिक वेबसाइटलाई नै अन्तिम स्रोत मान्न हामी अनुरोध गर्दछौँ।',
+          'सम्पादकीय गुणस्तर र विश्वसनीयता कायम राख्न कार्यक्रम, निर्देशिका र समुदायबाट प्राप्त सामग्रीहरूलाई उचित समीक्षा पश्चात् मात्र प्रकाशन गरिन्छ। फोरममा व्यक्त व्यक्तिगत विचार र अनुभवहरूलाई संस्थागत धारणा वा आधिकारिक मार्गदर्शनका रूपमा प्रस्तुत गरिँदैन। हाम्रो कार्यशैली र सामग्री व्यवस्थापनबारे विस्तृत जानकारी [विकासक्रम र पारदर्शिता](/ne/transparency/) पृष्ठमा उपलब्ध छ।',
+        ],
+      },
+      {
+        heading: 'सञ्चालन र आर्थिक पारदर्शिता',
+        paragraphs: [
+          'nepali.no मुनाफा वितरण नगर्ने (ideell / frivillig) संस्थाका रूपमा सञ्चालन भइरहेको छ। यस प्लेटफर्मको विकास, सम्पादन र प्राविधिक व्यवस्थापन मुख्यतः स्वयंसेवी योगदानमा आधारित छ।',
+          'संस्थाको सञ्चालन खर्च (जस्तै: सर्भर, डोमेन र प्राविधिक पूर्वाधार) स्वयंसेवी सहयोग मार्फत व्यवस्थापन गरिएको छ।',
+        ],
+      },
+      {
+        heading: 'भाषा र पहुँच',
+        paragraphs: [
+          'nepali.no का मुख्य सार्वजनिक भाषाहरू नेपाली र नर्वेजियन (Bokmål) हुन्। हामी सूचनालाई सबैको पहुँचमा पुर्‍याउन सामग्रीहरूलाई पूर्ण रूपमा मोबाइल-मैत्री, स्पष्ट र प्रविधि-मैत्री बनाउन निरन्तर प्रयासरत छौँ।',
+          'अंग्रेजी भाषा हाल निश्चित सेवाहरू र स्रोत सन्दर्भका लागि मात्र प्रयोग गरिएको छ र यसलाई पूर्ण वैकल्पिक भाषाका रूपमा विकास गरिएको छैन।',
+        ],
+      },
+      {
+        heading: 'समुदायको लागि दीर्घकालीन दृष्टिकोण र सहभागिता',
+        paragraphs: [
+          'nepali.no नर्वेस्थित नेपाली समुदायको भरपर्दो र दीर्घकालीन डिजिटल पूर्वाधार निर्माण गर्ने उद्देश्यले सञ्चालित छ। यस मञ्चको प्राविधिक संरचना, डाटा सुरक्षा, [गोपनीयता नीति](/ne/privacy/), भाषा शैली र सम्पादकीय विश्वसनीयतालाई चरणबद्ध रूपमा परीक्षण र स्तरोन्नति गरिँदै लगिनेछ।',
+          'तपाईं पनि निम्न तरिकाबाट यस पहलमा सहभागी हुन सक्नुहुन्छ:',
+        ],
+        items: [
+          'लेखक, अनुवादक वा स्वयंसेवकका रूपमा योगदान गरेर',
+          'सामुदायिक कार्यक्रम वा नेपाली व्यवसाय/संस्थाको विवरण सिफारिस गरेर',
+          'समाचार वा मार्गदर्शनमा कुनै त्रुटि वा पुरानो जानकारी भेटिएमा सुधार पठाएर',
+        ],
+      },
+      {
+        heading: 'संस्थागत विवरण',
+        paragraphs: [
+          'रचनात्मक सुझाव, सुधार वा सहकार्यका लागि हाम्रो [सम्पर्क पृष्ठ](/ne/contact/) मार्फत जोडिन हामी हार्दिक आह्वान गर्दछौँ।',
+        ],
+        items: [
+          '**संस्थाको नाम:** nepali.no',
+          '**संस्थाको प्रकार:** गैर-नाफामूलक / स्वयंसेवी संस्था (Frivillig organisasjon)',
+          '**दर्ता नम्बर (Org. nr.):** [938 174 563](https://virksomhet.brreg.no/nb/oppslag/enheter/938174563) (Brønnøysundregistrene)',
+          '**आधिकारिक इमेल:** [post@nepali.no](mailto:post@nepali.no)',
+        ],
+      },
     ],
   },
   nb: {
     title: 'Om oss',
-    description: 'nepali.no er en digital plattform med et allmennyttig formål som samler pålitelig informasjon, nyheter, arrangementer og muligheter for deltakelse for det nepalske miljøet i Norge.',
+    description: 'nepali.no er en uavhengig og offisielt registrert frivillig organisasjon i Norge som knytter det nepalesiske miljøet til pålitelig informasjon, nyheter og muligheter.',
     eyebrow: 'Om nepali.no',
     sections: [
-      {heading: 'Formålet vårt', paragraphs: ['Hovedformålet med nepali.no er å gjøre nyttig og forståelig informasjon lettere tilgjengelig for nepalisktalende personer, familier, studenter, arbeidstakere, unge og organisasjoner i Norge.', 'Vi ønsker å presentere nyheter, offentlig informasjon basert på myndighetskilder, arrangementer, en fellesskapskatalog og ansvarlig deltakelse på en tydelig og strukturert måte.']},
-      {heading: 'Redaksjonelt ansvar', paragraphs: ['nepali.no er ikke en norsk offentlig myndighet. Innhold om offentlige tjenester, innvandring, skatt, helse, utdanning og andre regelverk bygger på relevante offisielle kilder. Leserne oppfordres alltid til å kontrollere den ansvarlige myndighetens nettsted for gjeldende og endelig informasjon.', 'Nyheter og informasjonsinnhold forvaltes redaksjonelt. Arrangementer, katalogoppføringer og forslag fra fellesskapet publiseres ikke uten gjennomgang. Synspunkter og erfaringer i Forumet presenteres ikke som verifiserte nyheter eller offisiell veiledning.']},
-      {heading: 'Språk og tilgjengelighet', paragraphs: ['Nepali og norsk bokmål er de viktigste offentlige språkene på nepali.no. Plattformen utvikles med mål om at innhold og tjenester skal være mobilvennlige, tydelige og tilgjengelige.', 'Engelsk er foreløpig begrenset til utvalgte tjenester og nødvendig kildeinformasjon. Engelsk presenteres ikke som et fullstendig tredje nettstedsspråk.']},
-      {heading: 'Utviklet for fellesskapet', paragraphs: ['nepali.no utvikles som en langsiktig digital infrastruktur for det nepalske miljøet i Norge. Plattformens arkitektur, sikkerhet, personvern, språkkvalitet og redaksjonelle troverdighet testes og forbedres trinnvis.', 'Du kan bruke kontaktsiden dersom du har forslag, rettelser eller spørsmål om samarbeid.']},
+      {
+        heading: 'Vårt formål',
+        paragraphs: [
+          'Vårt hovedmål er å gi nepalesisktalende i Norge enkel tilgang til nyttig og pålitelig informasjon som trengs i hverdagen.',
+          'Vi er forpliktet til å styrke det nepalesiske miljøet og øke tilgangen til informasjon ved å presentere nyheter, veiledninger basert på offisielle offentlige kilder, lokale arrangementer og oversiktlige kataloger på ett sted.',
+        ],
+      },
+      {
+        heading: 'Hva finner du på nepali.no?',
+        paragraphs: [
+          'For å gjøre informasjon om hverdagsliv, regelverk og fellesskap i Norge lett tilgjengelig, tilbyr vi følgende tjenester:',
+        ],
+        items: [
+          '**[Nyheter](/nb/news/):** Viktige samfunnshendelser og regelendringer i Norge presentert med relevans for det nepalesiske miljøet.',
+          '**[Veiledning](/nb/info/):** Praktiske guider basert på offisielle norske kilder som UDI, NAV, Skatteetaten og Helsenorge.',
+          '**[Forum](https://forum.nepali.no/):** En åpen møteplass for erfaringsdeling, spørsmål og diskusjoner blant nepalesere i Norge.',
+          '**[Arrangementer](/nb/events/) og [Katalog](/nb/directory/):** Oversikt over lokale arrangementer, nepalesiske foreninger, bedrifter og nyttige tjenester.',
+          '**[Gratis annonser](/nb/classifieds/):** Gratis kunngjøringer for bolig, jobb, kjøp og salg samt andre praktiske muligheter i miljøet.',
+          '**[Statistikk](/nb/stats/):** Offisiell statistikk og innsikt om det nepalesiske miljøet i Norge.',
+        ],
+      },
+      {
+        heading: 'Redaksjonelle retningslinjer og uavhengighet',
+        paragraphs: [
+          'nepali.no er ikke et offentlig organ. Vi er et helt uavhengig fellesskapsinitiativ uten tilknytning til politiske partier, religiøse grupper eller kommersielle interesser.',
+          'Vi utarbeider innhold om offentlige tjenester, innvandring, skatt, helse og utdanning med utgangspunkt i offisielle norske kilder. For juridiske eller formelle beslutninger oppfordrer vi likevel alltid til å bruke den aktuelle offentlige etatens offisielle nettside som endelig kilde.',
+          'For å sikre redaksjonell kvalitet og troverdighet publiseres arrangementer, katalogoppføringer og innsendt innhold først etter gjennomgang. Personlige meninger og erfaringer som deles i forumet representerer ikke organisasjonens syn eller offisiell veiledning. Mer om hvordan vi arbeider finner du på siden [Prosjektutvikling og åpenhet](/nb/transparency/).',
+        ],
+      },
+      {
+        heading: 'Drift og økonomisk åpenhet',
+        paragraphs: [
+          'nepali.no drives som en ideell, frivillig organisasjon uten profittformål. Utvikling, redaksjonelt arbeid og teknisk drift bygger i hovedsak på frivillig innsats.',
+          'Organisasjonens driftskostnader (som server, domene og teknisk infrastruktur) dekkes gjennom frivillig støtte.',
+        ],
+      },
+      {
+        heading: 'Språk og tilgjengelighet',
+        paragraphs: [
+          'nepali.nos hovedspråk er nepali og norsk (bokmål). Vi arbeider kontinuerlig for at innholdet skal være mobilvennlig, tydelig og lett tilgjengelig for alle.',
+          'Engelsk brukes foreløpig kun for utvalgte tjenester og kildereferanser, og er ikke utviklet som et fullverdig alternativt språk.',
+        ],
+      },
+      {
+        heading: 'Langsiktig visjon og deltakelse',
+        paragraphs: [
+          'nepali.no drives med mål om å bygge en pålitelig og langsiktig digital infrastruktur for det nepalesiske miljøet i Norge. Plattformens tekniske struktur, datasikkerhet, [personvern](/nb/privacy/), språkstil og redaksjonelle kvalitet testes og forbedres fortløpende.',
+          'Du kan også bidra til initiativet ved å:',
+        ],
+        items: [
+          'engasjere deg som skribent, oversetter eller frivillig',
+          'tipse oss om lokale arrangementer eller nepalesiske bedrifter og foreninger',
+          'melde fra dersom du oppdager feil eller utdatert informasjon i nyheter eller veiledninger',
+        ],
+      },
+      {
+        heading: 'Organisasjonsdetaljer',
+        paragraphs: [
+          'Ta gjerne kontakt via vår [kontaktside](/nb/contact/) for innspill, rettelser eller samarbeid.',
+        ],
+        items: [
+          '**Organisasjonsnavn:** nepali.no',
+          '**Organisasjonsform:** Frivillig organisasjon (ideell)',
+          '**Organisasjonsnummer (Org. nr.):** [938 174 563](https://virksomhet.brreg.no/nb/oppslag/enheter/938174563) (Brønnøysundregistrene)',
+          '**Offisiell e-post:** [post@nepali.no](mailto:post@nepali.no)',
+        ],
+      },
     ],
   },
 }
@@ -52,7 +202,12 @@ const alternateLanguage: SupportedLanguage = language === 'ne' ? 'nb' : 'ne'
   {page.sections.map((section) => (
     <section>
       <h2>{section.heading}</h2>
-      {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {section.paragraphs?.map((paragraph) => <p set:html={formatTrustText(paragraph)} />)}
+      {section.items && section.items.length > 0 && (
+        <ul>
+          {section.items.map((item) => <li set:html={formatTrustText(item)} />)}
+        </ul>
+      )}
     </section>
   ))}
 </StaticPageLayout>
