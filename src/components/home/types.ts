@@ -8,6 +8,17 @@ export interface HomeTopic {
   topicKey: string
   summary: string
   iconKey?: string | null
+  guideCount?: number
+}
+
+export interface HomeRecentGuide {
+  _id: string
+  title: string
+  slug: string
+  topic?: string
+  responsibleAgency?: string
+  publishedAt?: string
+  lastReviewedAt?: string
 }
 
 export interface HomeArticle {

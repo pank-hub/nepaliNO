@@ -8,6 +8,8 @@ import {isSectionEnabled} from '../../../../config/languageSections'
 import {getTranslations} from '../../../../i18n'
 import type {SupportedLanguage} from '../../../../i18n/config'
 import BaseLayout from '../../../../layouts/BaseLayout.astro'
+import {getAvailableAudienceFilters} from '../../../../lib/guideAudience'
+import {buildGuideSearchText} from '../../../../lib/guideSearch'
 import {
   formatGuideDate,
   guideHref,
@@ -34,6 +36,7 @@ interface TopicGuide {
   summary: string
   topic: string
   intendedAudience?: string[]
+  editorialPriority?: string
   responsibleAgency: string
   publishedAt?: string
   lastReviewedAt: string
@@ -114,13 +117,29 @@ const curatedFeatured = (topic.featuredGuides ?? []).filter(
     guide.topic === topic.topicKey &&
     guide.status === 'active',
 )
+const manuallyFeatured = sortedAllGuides.filter((guide) => Boolean(guide.isFeatured))
+const essentialGuides = sortedAllGuides.filter((guide) => guide.editorialPriority === 'essential')
 const featuredGuides =
   curatedFeatured.length > 0
     ? curatedFeatured.slice(0, 3)
-    : sortedAllGuides.filter((guide) => Boolean(guide.isFeatured)).slice(0, 3)
+    : manuallyFeatured.length > 0
+      ? manuallyFeatured.slice(0, 3)
+      : essentialGuides.slice(0, 3)
 
 const featuredIds = new Set(featuredGuides.map((guide) => guide._id))
 const remainingGuides = sortedAllGuides.filter((guide) => !featuredIds.has(guide._id))
+const audienceFilters = getAvailableAudienceFilters(sortedAllGuides, language)
+const essentialCount = essentialGuides.length
+const showTopicFilterBar = sortedAllGuides.length >= 4
+const filterableGuides = sortedAllGuides.map((guide) => ({
+  guide,
+  isInFeatured: featuredIds.has(guide._id),
+  searchText: buildGuideSearchText({
+    title: guide.title,
+    summary: guide.summary,
+    responsibleAgency: guide.responsibleAgency,
+  }),
+}))
 
 const alternateLanguage: SupportedLanguage = language === 'ne' ? 'nb' : 'ne'
 const alternatePath =
@@ -146,6 +165,16 @@ const copy =
         emptyText:
           'प्रमाणित र आधिकारिक स्रोतमा आधारित सामग्री तयार भएपछि यहाँ प्रकाशित गरिनेछ।',
         translation: 'अर्को भाषामा हेर्नुहोस्',
+        filterPlaceholder: 'यस विषयभित्र खोज्नुहोस्...',
+        filterLabel: 'यस विषयभित्र मार्गदर्शन खोज्नुहोस्',
+        filterAll: 'सबै',
+        filterEssential: 'मुख्य मार्गदर्शन',
+        essentialBadge: 'मुख्य',
+        filterReset: 'फिल्टर हटाउनुहोस्',
+        filterEmptyTitle: 'मिल्ने मार्गदर्शन भेटिएन',
+        filterEmptyText: 'अर्को शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाएर सबै मार्गदर्शन हेर्नुहोस्।',
+        filterCountOne: '{count} मार्गदर्शन भेटियो',
+        filterCountOther: '{count} मार्गदर्शनहरू भेटिए',
       }
     : {
         section: 'Livet i Norge',
@@ -160,6 +189,16 @@ const copy =
         emptyText:
           'Innhold basert på kontrollerte og offisielle kilder publiseres her når det er klart.',
         translation: 'Se på et annet språk',
+        filterPlaceholder: 'Søk i dette temaet...',
+        filterLabel: 'Søk i veiledninger i dette temaet',
+        filterAll: 'Alle',
+        filterEssential: 'Viktigste',
+        essentialBadge: 'Viktig',
+        filterReset: 'Nullstill filter',
+        filterEmptyTitle: 'Ingen treff i dette temaet',
+        filterEmptyText: 'Prøv et annet søkeord eller nullstill filteret for å se alle veiledninger.',
+        filterCountOne: '{count} veiledning funnet',
+        filterCountOther: '{count} veiledninger funnet',
       }
 
 const guideCount = allGuides.length
@@ -243,8 +282,76 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
       </section>
     ) : (
       <>
+        {showTopicFilterBar && (
+          <section class="topic-filter-bar" hidden data-topic-filter-bar>
+            <form class="topic-filter-bar__form" role="search" data-topic-search-form>
+              <label class="sr-only" for="topic-guide-search">
+                {copy.filterLabel}
+              </label>
+              <input
+                id="topic-guide-search"
+                type="search"
+                name="q"
+                autocomplete="off"
+                placeholder={copy.filterPlaceholder}
+                data-topic-search-input
+              />
+            </form>
+
+            <div class="topic-filter-bar__pills" role="group" aria-label={copy.filterLabel}>
+              <button
+                type="button"
+                class="topic-pill is-active"
+                data-topic-filter-pill="all"
+                aria-pressed="true"
+              >
+                <span>{copy.filterAll}</span>
+                <span class="topic-pill__count">{guideCount}</span>
+              </button>
+
+              {essentialCount > 0 && (
+                <button
+                  type="button"
+                  class="topic-pill"
+                  data-topic-filter-pill="essential"
+                  aria-pressed="false"
+                >
+                  <span>{copy.filterEssential}</span>
+                  <span class="topic-pill__count">{essentialCount}</span>
+                </button>
+              )}
+
+              {audienceFilters.map((option) => (
+                <button
+                  type="button"
+                  class="topic-pill"
+                  data-topic-filter-pill={`audience:${option.key}`}
+                  aria-pressed="false"
+                >
+                  <span>{option.label}</span>
+                  <span class="topic-pill__count">{option.count}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="topic-filter-bar__status-row" hidden data-topic-filter-status-row>
+              <p
+                class="topic-filter-bar__status"
+                role="status"
+                aria-live="polite"
+                data-topic-filter-status
+                data-count-one={copy.filterCountOne}
+                data-count-other={copy.filterCountOther}
+              ></p>
+              <button type="button" class="topic-reset-btn" data-topic-filter-reset>
+                {copy.filterReset}
+              </button>
+            </div>
+          </section>
+        )}
+
         {featuredGuides.length > 0 && (
-          <section class="featured-band" aria-labelledby="featured-guides-heading">
+          <section class="featured-band" aria-labelledby="featured-guides-heading" data-topic-featured-band>
             <h2 id="featured-guides-heading" class="section-heading">
               {copy.featured}
             </h2>
@@ -312,13 +419,19 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
           </section>
         )}
 
-        {remainingGuides.length > 0 && (
-          <section class="directory-band" aria-labelledby="all-topic-guides-heading">
+        {(remainingGuides.length > 0 || showTopicFilterBar) && (
+          <section
+            class="directory-band"
+            aria-labelledby="all-topic-guides-heading"
+            hidden={remainingGuides.length === 0}
+            data-topic-directory-band
+            data-default-visible={remainingGuides.length > 0 ? 'true' : 'false'}
+          >
             <h2 id="all-topic-guides-heading" class="section-heading">
               {copy.allGuides}
             </h2>
             <ol class="topic-guide-list">
-              {remainingGuides.map((guide) => {
+              {filterableGuides.map(({guide, isInFeatured, searchText}) => {
                 const reviewed = formatGuideDate(
                   guide.lastReviewedAt || guide.publishedAt,
                   language,
@@ -326,12 +439,25 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
                 const metaLine = [guide.responsibleAgency, reviewed]
                   .filter(Boolean)
                   .join(' · ')
+                const isEssential = guide.editorialPriority === 'essential'
                 return (
-                  <li>
+                  <li
+                    hidden={isInFeatured}
+                    data-topic-guide-item
+                    data-default-hidden={isInFeatured ? 'true' : 'false'}
+                    data-search-text={searchText}
+                    data-priority={guide.editorialPriority ?? ''}
+                    data-audiences={(guide.intendedAudience ?? []).join(',')}
+                  >
                     <article class="directory-item">
-                      <h3>
-                        <a href={guideHref(language, guide.slug)}>{guide.title}</a>
-                      </h3>
+                      <div class="directory-item__title-row">
+                        <h3>
+                          <a href={guideHref(language, guide.slug)}>{guide.title}</a>
+                        </h3>
+                        {isEssential && (
+                          <span class="essential-badge">{copy.essentialBadge}</span>
+                        )}
+                      </div>
                       <p class="directory-summary">{guide.summary}</p>
                       {metaLine && <p class="directory-meta">{metaLine}</p>}
                       <a class="guide-action" href={guideHref(language, guide.slug)}>
@@ -343,6 +469,13 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
                 )
               })}
             </ol>
+            <div class="topic-filter-empty" hidden data-topic-filter-empty>
+              <h3>{copy.filterEmptyTitle}</h3>
+              <p>{copy.filterEmptyText}</p>
+              <button type="button" class="topic-reset-btn" data-topic-filter-reset-empty>
+                {copy.filterReset}
+              </button>
+            </div>
           </section>
         )}
 
@@ -638,6 +771,150 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
     font-size: 1.125rem;
   }
 
+  .directory-item__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .essential-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--color-brand-200);
+    border-radius: 999px;
+    background: var(--color-brand-50);
+    color: var(--brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .topic-filter-bar {
+    display: grid;
+    gap: 0.85rem;
+    margin-block-end: 1.75rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+
+  .topic-filter-bar__form {
+    max-width: 40rem;
+  }
+
+  .topic-filter-bar input[type='search'] {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.96875rem;
+  }
+
+  .topic-filter-bar input[type='search']:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-color: var(--civic-deep);
+  }
+
+  .topic-filter-bar__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .topic-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .topic-pill:hover {
+    border-color: var(--civic-deep);
+  }
+
+  .topic-pill.is-active {
+    border-color: var(--civic-deep);
+    background: var(--civic-deep);
+    color: #fff;
+  }
+
+  .topic-pill__count {
+    font-size: 0.75rem;
+    opacity: 0.78;
+  }
+
+  .topic-filter-bar__status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block-start: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .topic-filter-bar__status {
+    margin: 0;
+    color: var(--civic-deep);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .topic-reset-btn {
+    min-height: 36px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--civic);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .topic-reset-btn:hover {
+    border-color: var(--civic-deep);
+  }
+
+  .topic-filter-empty {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    margin-block-start: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+
+  .topic-filter-empty h3,
+  .topic-filter-empty p {
+    margin: 0;
+  }
+
+  .topic-filter-empty p {
+    color: var(--text-muted);
+  }
+
   .topic-empty {
     display: grid;
     gap: 0.75rem;
@@ -695,3 +972,114 @@ const guideCountText = `${guideCount} ${guideCount === 1 ? copy.guide : copy.gui
     }
   }
 </style>
+
+<script>
+  import {matchesGuideSearch} from '../../../../lib/guideSearch'
+
+  const filterBar = document.querySelector<HTMLElement>('[data-topic-filter-bar]')
+  const searchForm = document.querySelector<HTMLFormElement>('[data-topic-search-form]')
+  const searchInput = document.querySelector<HTMLInputElement>('[data-topic-search-input]')
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-topic-filter-pill]'),
+  )
+  const statusRow = document.querySelector<HTMLElement>('[data-topic-filter-status-row]')
+  const statusEl = document.querySelector<HTMLElement>('[data-topic-filter-status]')
+  const resetButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(
+      '[data-topic-filter-reset], [data-topic-filter-reset-empty]',
+    ),
+  )
+  const featuredBand = document.querySelector<HTMLElement>('[data-topic-featured-band]')
+  const directoryBand = document.querySelector<HTMLElement>('[data-topic-directory-band]')
+  const emptyState = document.querySelector<HTMLElement>('[data-topic-filter-empty]')
+  const guideItems = Array.from(document.querySelectorAll<HTMLElement>('[data-topic-guide-item]'))
+
+  if (filterBar && searchInput && directoryBand) {
+    filterBar.hidden = false
+    const defaultDirectoryVisible = directoryBand.dataset.defaultVisible === 'true'
+    const countOne = statusEl?.dataset.countOne ?? '{count} guide'
+    const countOther = statusEl?.dataset.countOther ?? '{count} guides'
+    let activeFilter = 'all'
+
+    const formatCount = (count: number) =>
+      (count === 1 ? countOne : countOther).replace('{count}', String(count))
+
+    const syncButtons = () => {
+      for (const btn of filterButtons) {
+        const isSelected = (btn.dataset.topicFilterPill ?? 'all') === activeFilter
+        btn.classList.toggle('is-active', isSelected)
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false')
+      }
+    }
+
+    const applyFilter = () => {
+      const query = searchInput.value.trim()
+      const filtering = query.length > 0 || activeFilter !== 'all'
+
+      if (!filtering) {
+        if (featuredBand) featuredBand.hidden = false
+        directoryBand.hidden = !defaultDirectoryVisible
+        if (statusRow) statusRow.hidden = true
+        if (emptyState) emptyState.hidden = true
+        for (const item of guideItems) {
+          item.hidden = item.dataset.defaultHidden === 'true'
+        }
+        return
+      }
+
+      if (featuredBand) featuredBand.hidden = true
+      directoryBand.hidden = false
+      if (statusRow) statusRow.hidden = false
+
+      let matches = 0
+      for (const item of guideItems) {
+        const matchesQuery =
+          query.length === 0 || matchesGuideSearch(item.dataset.searchText ?? '', query)
+
+        let matchesPill = true
+        if (activeFilter === 'essential') {
+          matchesPill = item.dataset.priority === 'essential'
+        } else if (activeFilter.startsWith('audience:')) {
+          const targetAudience = activeFilter.slice('audience:'.length)
+          const audiences = (item.dataset.audiences ?? '').split(',').filter(Boolean)
+          matchesPill = audiences.includes(targetAudience)
+        }
+
+        const matched = matchesQuery && matchesPill
+        item.hidden = !matched
+        if (matched) matches += 1
+      }
+
+      if (statusEl) statusEl.textContent = formatCount(matches)
+      if (emptyState) emptyState.hidden = matches > 0
+    }
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.topicFilterPill ?? 'all'
+        activeFilter = activeFilter === value && value !== 'all' ? 'all' : value
+        syncButtons()
+        applyFilter()
+      })
+    }
+
+    for (const btn of resetButtons) {
+      btn.addEventListener('click', () => {
+        searchInput.value = ''
+        activeFilter = 'all'
+        syncButtons()
+        applyFilter()
+        searchInput.focus()
+      })
+    }
+
+    searchForm?.addEventListener('submit', (event) => {
+      event.preventDefault()
+      applyFilter()
+    })
+
+    searchInput.addEventListener('input', applyFilter)
+    syncButtons()
+    applyFilter()
+  }
+</script>
