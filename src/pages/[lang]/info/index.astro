@@ -17,6 +17,7 @@ import {
   type GuidanceGuideItem,
   type GuidanceTopicItem,
 } from '../../../lib/guidanceHub'
+import {getAvailableAudienceFilters} from '../../../lib/guideAudience'
 import {buildGuideSearchText} from '../../../lib/guideSearch'
 import {
   ACTIVE_PUBLIC_INFORMATION_GUIDES_QUERY,
@@ -58,6 +59,7 @@ const searchableGuides = sortedGuides.map((guide) => ({
   searchText: buildGuideSearchText(guide),
   inDefaultView: orderedTopics.length === 0 || fallbackGuideIds.has(guide._id),
 }))
+const audienceFilters = getAvailableAudienceFilters(sortedGuides, language)
 
 const copy =
   language === 'ne'
@@ -66,12 +68,18 @@ const copy =
         fallbackHeading: 'अन्य प्रकाशित जानकारी',
         fallbackDescription:
           'विषय पृष्ठमा समावेश हुन बाँकी सक्रिय जानकारी यहाँ उपलब्ध छन्।',
+        audienceLabel: 'कसका लागि?',
+        audienceAll: 'सबै',
+        clearFilters: 'फिल्टर हटाउनुहोस्',
       }
     : {
         fallbackEyebrow: 'Mer nyttig informasjon',
         fallbackHeading: 'Andre publiserte veiledninger',
         fallbackDescription:
           'Aktive veiledninger som ennå ikke tilhører en offentlig temaside, vises her.',
+        audienceLabel: 'Hvem gjelder det for?',
+        audienceAll: 'Alle',
+        clearFilters: 'Nullstill filter',
       }
 ---
 
@@ -92,7 +100,7 @@ const copy =
       language={language}
       topicCount={orderedTopics.length}
       guideCount={guides.length}
-      quickTopics={hub.coreTopics.map((item) => item.topic)}
+      quickTopics={orderedTopics}
       hasRecent={hasRecentContent}
     />
 
@@ -124,6 +132,30 @@ const copy =
             data-count-other={labels.information.searchResultCount.other}
           ></p>
         </form>
+        {audienceFilters.length > 0 && (
+          <div class="audience-filters" role="group" aria-label={copy.audienceLabel} data-audience-filters>
+            <span class="audience-filters__label">{copy.audienceLabel}</span>
+            <button
+              type="button"
+              class="filter-pill is-active"
+              data-audience-pill=""
+              aria-pressed="true"
+            >
+              {copy.audienceAll}
+            </button>
+            {audienceFilters.map((option) => (
+              <button
+                type="button"
+                class="filter-pill"
+                data-audience-pill={option.key}
+                aria-pressed="false"
+              >
+                <span>{option.label}</span>
+                <span class="filter-pill__count">{option.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
     )}
 
@@ -199,8 +231,15 @@ const copy =
         </div>
 
         <div class="search-results-header" hidden data-search-results-heading>
-          <h2>{labels.information.searchResultsHeading}</h2>
-          <p class="search-results-summary" data-search-results-summary></p>
+          <div class="search-results-header__row">
+            <div>
+              <h2>{labels.information.searchResultsHeading}</h2>
+              <p class="search-results-summary" data-search-results-summary></p>
+            </div>
+            <button type="button" class="clear-filters-btn" hidden data-clear-guide-filters>
+              {copy.clearFilters}
+            </button>
+          </div>
         </div>
 
         <ul class="guide-grid">
@@ -222,6 +261,7 @@ const copy =
                 data-guide-item
                 data-default-visible={inDefaultView ? 'true' : 'false'}
                 data-search-text={searchText}
+                data-audiences={(guide.intendedAudience ?? []).join(',')}
               >
                 <article class="guide-row">
                   <div class="guide-row__header">
@@ -274,6 +314,10 @@ const copy =
     '[data-search-results-summary]',
   )
   const searchEmptyState = document.querySelector<HTMLElement>('[data-guide-search-empty]')
+  const clearFiltersBtn = document.querySelector<HTMLButtonElement>('[data-clear-guide-filters]')
+  const audienceButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-audience-pill]'),
+  )
   const guideItems = Array.from(document.querySelectorAll<HTMLElement>('[data-guide-item]'))
 
   if (searchSection && searchInput && guidesSection) {
@@ -281,13 +325,22 @@ const copy =
     const guidesVisibleByDefault = guidesSection.dataset.defaultVisible === 'true'
     const countOne = searchStatus?.dataset.countOne ?? '{count} result'
     const countOther = searchStatus?.dataset.countOther ?? '{count} results'
+    let activeAudience = ''
 
     const formatCount = (count: number) =>
       (count === 1 ? countOne : countOther).replace('{count}', String(count))
 
+    const syncAudienceButtons = () => {
+      for (const btn of audienceButtons) {
+        const isSelected = (btn.dataset.audiencePill ?? '') === activeAudience
+        btn.classList.toggle('is-active', isSelected)
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false')
+      }
+    }
+
     const updateSearch = () => {
       const query = searchInput.value.trim()
-      const searching = query.length > 0
+      const searching = query.length > 0 || activeAudience.length > 0
 
       if (!searching) {
         if (recentSection) recentSection.hidden = false
@@ -296,6 +349,7 @@ const copy =
         guidesSection.hidden = !guidesVisibleByDefault
         if (guidesHeader) guidesHeader.hidden = !guidesVisibleByDefault
         if (searchResultsHeading) searchResultsHeading.hidden = true
+        if (clearFiltersBtn) clearFiltersBtn.hidden = true
         if (searchEmptyState) searchEmptyState.hidden = true
         if (searchStatus) searchStatus.textContent = ''
 
@@ -311,10 +365,15 @@ const copy =
       guidesSection.hidden = false
       if (guidesHeader) guidesHeader.hidden = true
       if (searchResultsHeading) searchResultsHeading.hidden = false
+      if (clearFiltersBtn) clearFiltersBtn.hidden = false
 
       let matches = 0
       for (const item of guideItems) {
-        const matched = matchesGuideSearch(item.dataset.searchText ?? '', query)
+        const matchesQuery =
+          query.length === 0 || matchesGuideSearch(item.dataset.searchText ?? '', query)
+        const audiences = (item.dataset.audiences ?? '').split(',').filter(Boolean)
+        const matchesAudience = activeAudience.length === 0 || audiences.includes(activeAudience)
+        const matched = matchesQuery && matchesAudience
         item.hidden = !matched
         if (matched) matches += 1
       }
@@ -325,12 +384,30 @@ const copy =
       if (searchEmptyState) searchEmptyState.hidden = matches > 0
     }
 
+    for (const btn of audienceButtons) {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.audiencePill ?? ''
+        activeAudience = activeAudience === value && value !== '' ? '' : value
+        syncAudienceButtons()
+        updateSearch()
+      })
+    }
+
+    clearFiltersBtn?.addEventListener('click', () => {
+      searchInput.value = ''
+      activeAudience = ''
+      syncAudienceButtons()
+      updateSearch()
+      searchInput.focus()
+    })
+
     searchForm?.addEventListener('submit', (event) => {
       event.preventDefault()
       updateSearch()
     })
 
     searchInput.addEventListener('input', updateSearch)
+    syncAudienceButtons()
     updateSearch()
   }
 </script>
@@ -365,6 +442,79 @@ const copy =
     outline: 2px solid var(--focus);
     outline-offset: 2px;
     border-color: var(--civic-deep);
+  }
+
+  .audience-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-block-start: 0.85rem;
+  }
+
+  .audience-filters__label {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin-inline-end: 0.2rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--civic-deep);
+    background: var(--surface-muted);
+  }
+
+  .filter-pill.is-active {
+    border-color: var(--civic-deep);
+    background: var(--civic-deep);
+    color: #fff;
+  }
+
+  .filter-pill__count {
+    font-size: 0.75rem;
+    opacity: 0.78;
+  }
+
+  .search-results-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .clear-filters-btn {
+    min-height: 36px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--civic);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .clear-filters-btn:hover {
+    border-color: var(--civic-deep);
+    background: var(--surface-muted);
   }
 
   .recent-section {

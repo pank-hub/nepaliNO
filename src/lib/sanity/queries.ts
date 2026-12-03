@@ -1206,6 +1206,23 @@ export const PUBLIC_INFORMATION_TOPIC_BY_SLUG_QUERY = `
   }
 `;
 
+export const HOMEPAGE_RECENT_GUIDES_BY_LANGUAGE_QUERY = `
+  *[
+    _type == "publicInformationGuide" &&
+    defined(slug.current) &&
+    language == $language &&
+    status == "active"
+  ] | order(coalesce(publishedAt, lastReviewedAt) desc, _updatedAt desc)[0...6] {
+    _id,
+    title,
+    "slug": slug.current,
+    topic,
+    responsibleAgency,
+    publishedAt,
+    lastReviewedAt
+  }
+`;
+
 export const PUBLIC_INFORMATION_GUIDES_BY_TOPIC_QUERY = `
   *[
     _type == "publicInformationGuide" &&
@@ -1221,6 +1238,7 @@ export const PUBLIC_INFORMATION_GUIDES_BY_TOPIC_QUERY = `
     summary,
     topic,
     intendedAudience,
+    editorialPriority,
     responsibleAgency,
     publishedAt,
     lastReviewedAt,

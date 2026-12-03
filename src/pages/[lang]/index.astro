@@ -13,6 +13,7 @@ import type {
   HomeArticle,
   HomeDirectoryListing,
   HomeEvent,
+  HomeRecentGuide,
   HomeTopic,
 } from '../../components/home/types'
 import {forumPilot} from '../../config/forum'
@@ -26,6 +27,7 @@ import {
   HOMEPAGE_FEATURED_NEWS_BY_LANGUAGE_QUERY,
   HOMEPAGE_EVENTS_BY_LANGUAGE_QUERY,
   HOMEPAGE_LATEST_NEWS_BY_LANGUAGE_QUERY,
+  HOMEPAGE_RECENT_GUIDES_BY_LANGUAGE_QUERY,
   IMPORTANT_NOW_NEWS_BY_LANGUAGE_QUERY,
   PUBLIC_INFORMATION_TOPICS_BY_LANGUAGE_QUERY,
 } from '../../lib/sanity/queries'
@@ -78,20 +80,31 @@ const showEvents = isSectionEnabled(language, 'events')
 const showDirectory = isSectionEnabled(language, 'directory')
 const showForum = forumPilot.enabled && isSectionEnabled(language, 'forum')
 
-const [topics, importantNow, featuredStory, fetchedHomepageEvents, homepageDirectoryListings] =
-  await Promise.all([
-    showInformation
-      ? sanityClient.fetch<HomeTopic[]>(PUBLIC_INFORMATION_TOPICS_BY_LANGUAGE_QUERY, {language})
-      : Promise.resolve([]),
-    sanityClient.fetch<HomeArticle | null>(IMPORTANT_NOW_NEWS_BY_LANGUAGE_QUERY, {language}),
-    sanityClient.fetch<HomeArticle | null>(HOMEPAGE_FEATURED_NEWS_BY_LANGUAGE_QUERY, {language}),
-    showEvents
-      ? sanityClient.fetch<HomeEvent[]>(HOMEPAGE_EVENTS_BY_LANGUAGE_QUERY, {language})
-      : Promise.resolve([]),
-    showDirectory
-      ? sanityClient.fetch<HomeDirectoryListing[]>(HOMEPAGE_DIRECTORY_LISTINGS_BY_LANGUAGE_QUERY, {language})
-      : Promise.resolve([]),
-  ])
+const [
+  topics,
+  recentGuides,
+  importantNow,
+  featuredStory,
+  fetchedHomepageEvents,
+  homepageDirectoryListings,
+] = await Promise.all([
+  showInformation
+    ? sanityClient.fetch<HomeTopic[]>(PUBLIC_INFORMATION_TOPICS_BY_LANGUAGE_QUERY, {language})
+    : Promise.resolve([]),
+  showInformation
+    ? sanityClient.fetch<HomeRecentGuide[]>(HOMEPAGE_RECENT_GUIDES_BY_LANGUAGE_QUERY, {language})
+    : Promise.resolve([]),
+  sanityClient.fetch<HomeArticle | null>(IMPORTANT_NOW_NEWS_BY_LANGUAGE_QUERY, {language}),
+  sanityClient.fetch<HomeArticle | null>(HOMEPAGE_FEATURED_NEWS_BY_LANGUAGE_QUERY, {language}),
+  showEvents
+    ? sanityClient.fetch<HomeEvent[]>(HOMEPAGE_EVENTS_BY_LANGUAGE_QUERY, {language})
+    : Promise.resolve([]),
+  showDirectory
+    ? sanityClient.fetch<HomeDirectoryListing[]>(HOMEPAGE_DIRECTORY_LISTINGS_BY_LANGUAGE_QUERY, {
+        language,
+      })
+    : Promise.resolve([]),
+])
 
 const latestStories = await sanityClient.fetch<HomeArticle[]>(
   HOMEPAGE_LATEST_NEWS_BY_LANGUAGE_QUERY,
@@ -116,13 +129,15 @@ const homepageEvents = expandUpcomingOccurrences(fetchedHomepageEvents, now)
     <ContentSearch slot="search" language={language} />
   </HomeIntroduction>
   <div class="container homepage">
-    {showInformation && <HomeGuidanceTopics language={language} topics={topics} />}
     <HomeLatestUpdates
       language={language}
       importantNow={importantNow}
       featuredStory={featuredStory}
       latestStories={latestStories}
     />
+    {showInformation && (
+      <HomeGuidanceTopics language={language} topics={topics} recentGuides={recentGuides} />
+    )}
     {((showEvents && homepageEvents.length > 0) ||
       (showDirectory && homepageDirectoryListings.length > 0)) && (
       <div class="homepage__community">

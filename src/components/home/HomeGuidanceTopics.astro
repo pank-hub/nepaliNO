@@ -1,19 +1,38 @@
 ---
-import {getTranslations} from '../../i18n'
+import {orderGuidanceHubTopics} from '../../config/guidanceHub'
 import {selectHomepageGuidanceTopics} from '../../config/homepage'
+import {getTranslations} from '../../i18n'
 import type {SupportedLanguage} from '../../i18n/config'
-import HomeSectionHeading from './HomeSectionHeading.astro'
+import {formatGuideDate, guideHref, topicHref} from '../../lib/guidanceHub'
 import GuidanceTopicIcon from '../content/GuidanceTopicIcon.astro'
-import type {HomeTopic} from './types'
+import HomeSectionHeading from './HomeSectionHeading.astro'
+import type {HomeRecentGuide, HomeTopic} from './types'
 
 interface Props {
   language: SupportedLanguage
   topics: HomeTopic[]
+  recentGuides?: HomeRecentGuide[]
 }
 
-const {language, topics} = Astro.props
+const {language, topics, recentGuides = []} = Astro.props
 const labels = getTranslations(language)
 const shortcuts = selectHomepageGuidanceTopics(topics)
+const shortcutKeys = new Set(shortcuts.map((topic) => topic.topicKey))
+const remainingTopics = orderGuidanceHubTopics(topics).filter(
+  (topic) => !shortcutKeys.has(topic.topicKey),
+)
+const topicTitleByKey = Object.fromEntries(topics.map((topic) => [topic.topicKey, topic.title]))
+
+const copy =
+  language === 'ne'
+    ? {
+        moreTopicsLabel: 'थप विषयहरू',
+        recentGuidesHeading: 'नयाँ तथा अद्यावधिक मार्गदर्शन',
+      }
+    : {
+        moreTopicsLabel: 'Flere temaer',
+        recentGuidesHeading: 'Nye og oppdaterte veiledninger',
+      }
 ---
 
 <section class="home-guidance" aria-labelledby="home-guidance-heading">
@@ -24,20 +43,79 @@ const shortcuts = selectHomepageGuidanceTopics(topics)
     actionLabel={labels.home.viewAllInformation}
   >
     {shortcuts.length > 0 ? (
-      <ul class="guidance-topics">
-        {shortcuts.map((topic) => (
-          <li>
-            <a href={`/${language}/info/topic/${topic.slug}/`} aria-label={topic.title} data-icon-key={topic.iconKey}>
-              <GuidanceTopicIcon topicKey={topic.topicKey} />
-              <span class="guidance-topic__title">{topic.title}</span>
-              <span class="guidance-topic__arrow" aria-hidden="true">→</span>
-              <span class="guidance-topic__summary">{topic.summary}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <>
+        <ul class="guidance-topics">
+          {shortcuts.map((topic) => (
+            <li>
+              <a
+                href={topicHref(language, topic.slug)}
+                aria-label={topic.title}
+                data-icon-key={topic.iconKey}
+              >
+                <GuidanceTopicIcon topicKey={topic.topicKey} />
+                <span class="guidance-topic__title">{topic.title}</span>
+                <span class="guidance-topic__arrow" aria-hidden="true">→</span>
+                <span class="guidance-topic__summary">{topic.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {remainingTopics.length > 0 && (
+          <div class="guidance-more" aria-labelledby="home-more-topics-heading">
+            <h3 id="home-more-topics-heading" class="guidance-sublabel">
+              {copy.moreTopicsLabel}
+            </h3>
+            <ul class="guidance-more__list">
+              {remainingTopics.map((topic) => (
+                <li>
+                  <a
+                    class="guidance-more__pill"
+                    href={topicHref(language, topic.slug)}
+                    data-icon-key={topic.iconKey}
+                  >
+                    <GuidanceTopicIcon topicKey={topic.topicKey} />
+                    <span>{topic.title}</span>
+                    {typeof topic.guideCount === 'number' && topic.guideCount > 0 && (
+                      <span class="guidance-more__count">{topic.guideCount}</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </>
     ) : (
       <p class="muted">{labels.home.emptyTopics}</p>
+    )}
+
+    {recentGuides.length > 0 && (
+      <div class="guidance-recent" aria-labelledby="home-recent-guides-heading">
+        <h3 id="home-recent-guides-heading" class="guidance-sublabel">
+          {copy.recentGuidesHeading}
+        </h3>
+        <ul class="guidance-recent__list">
+          {recentGuides.map((guide) => {
+            const topicLabel = guide.topic ? topicTitleByKey[guide.topic] : undefined
+            const dateLabel = formatGuideDate(guide.publishedAt || guide.lastReviewedAt, language)
+            const meta = [topicLabel, guide.responsibleAgency, dateLabel]
+              .filter(Boolean)
+              .join(' · ')
+            return (
+              <li>
+                <a class="guidance-recent__link" href={guideHref(language, guide.slug)}>
+                  <span class="guidance-recent__copy">
+                    <span class="guidance-recent__title">{guide.title}</span>
+                    {meta && <span class="guidance-recent__meta">{meta}</span>}
+                  </span>
+                  <span class="guidance-recent__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     )}
   </HomeSectionHeading>
 </section>
@@ -96,6 +174,117 @@ const shortcuts = selectHomepageGuidanceTopics(topics)
     -webkit-line-clamp: 2;
   }
 
+  .guidance-sublabel {
+    margin: 0 0 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .guidance-more {
+    margin-block-start: 1rem;
+  }
+
+  .guidance-more__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guidance-more__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .guidance-more__pill :global(svg) {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: var(--civic);
+  }
+
+  .guidance-more__pill:hover {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+  }
+
+  .guidance-more__count {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .guidance-recent {
+    margin-block-start: 1.25rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .guidance-recent__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guidance-recent__link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-block-end: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .guidance-recent__link:hover .guidance-recent__title {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+
+  .guidance-recent__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .guidance-recent__title {
+    font-size: 0.96875rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .guidance-recent__meta {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .guidance-recent__arrow {
+    flex: 0 0 auto;
+    color: var(--brand);
+  }
+
   @media (min-width: 44rem) {
     .guidance-topic__summary {
       line-height: 1.55;
@@ -104,6 +293,10 @@ const shortcuts = selectHomepageGuidanceTopics(topics)
     .guidance-topics {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
+    }
+
+    .guidance-recent__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
