@@ -3,7 +3,7 @@ import {orderGuidanceHubTopics} from '../../config/guidanceHub'
 import {selectHomepageGuidanceTopics} from '../../config/homepage'
 import {getTranslations} from '../../i18n'
 import type {SupportedLanguage} from '../../i18n/config'
-import {formatGuideDate, guideHref, topicHref} from '../../lib/guidanceHub'
+import {formatGuideDate, guideHref} from '../../lib/guidanceHub'
 import GuidanceTopicIcon from '../content/GuidanceTopicIcon.astro'
 import HomeSectionHeading from './HomeSectionHeading.astro'
 import type {HomeRecentGuide, HomeTopic} from './types'
@@ -48,7 +48,7 @@ const copy =
           {shortcuts.map((topic) => (
             <li>
               <a
-                href={topicHref(language, topic.slug)}
+                href={`/${language}/info/topic/${topic.slug}/`}
                 aria-label={topic.title}
                 data-icon-key={topic.iconKey}
               >
@@ -71,7 +71,7 @@ const copy =
                 <li>
                   <a
                     class="guidance-more__pill"
-                    href={topicHref(language, topic.slug)}
+                    href={`/${language}/info/topic/${topic.slug}/`}
                     data-icon-key={topic.iconKey}
                   >
                     <GuidanceTopicIcon topicKey={topic.topicKey} />
