@@ -42,30 +42,37 @@ const copy =
     actionHref={`/${language}/info/`}
     actionLabel={labels.home.viewAllInformation}
   >
-    {shortcuts.length > 0 ? (
+    {shortcuts.length > 0 || remainingTopics.length > 0 ? (
       <>
-        <ul class="guidance-topics">
-          {shortcuts.map((topic) => (
-            <li>
-              <a
-                href={`/${language}/info/topic/${topic.slug}/`}
-                aria-label={topic.title}
-                data-icon-key={topic.iconKey}
-              >
-                <GuidanceTopicIcon topicKey={topic.topicKey} />
-                <span class="guidance-topic__title">{topic.title}</span>
-                <span class="guidance-topic__arrow" aria-hidden="true">→</span>
-                <span class="guidance-topic__summary">{topic.summary}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {shortcuts.length > 0 && (
+          <ul class="guidance-topics">
+            {shortcuts.map((topic) => (
+              <li>
+                <a
+                  href={`/${language}/info/topic/${topic.slug}/`}
+                  aria-label={topic.title}
+                  data-icon-key={topic.iconKey}
+                >
+                  <GuidanceTopicIcon topicKey={topic.topicKey} />
+                  <span class="guidance-topic__title">{topic.title}</span>
+                  <span class="guidance-topic__arrow" aria-hidden="true">→</span>
+                  <span class="guidance-topic__summary">{topic.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {remainingTopics.length > 0 && (
-          <div class="guidance-more" aria-labelledby="home-more-topics-heading">
-            <h3 id="home-more-topics-heading" class="guidance-sublabel">
-              {copy.moreTopicsLabel}
-            </h3>
+          <div
+            class="guidance-more"
+            aria-labelledby={shortcuts.length > 0 ? 'home-more-topics-heading' : undefined}
+          >
+            {shortcuts.length > 0 && (
+              <h3 id="home-more-topics-heading" class="guidance-sublabel">
+                {copy.moreTopicsLabel}
+              </h3>
+            )}
             <ul class="guidance-more__list">
               {remainingTopics.map((topic) => (
                 <li>
@@ -182,7 +189,7 @@ const copy =
     letter-spacing: 0.01em;
   }
 
-  .guidance-more {
+  .guidance-topics + .guidance-more {
     margin-block-start: 1rem;
   }
 
@@ -232,14 +239,16 @@ const copy =
 
   .guidance-recent {
     margin-block-start: 1.25rem;
-    padding-block-start: 1rem;
-    border-block-start: 1px solid var(--border);
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-warm);
   }
 
   .guidance-recent__list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem 1.25rem;
+    gap: 0.35rem 1.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -250,10 +259,15 @@ const copy =
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.5rem 0;
+    padding: 0.55rem 0;
     border-block-end: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
+  }
+
+  .guidance-recent__list li:last-child .guidance-recent__link {
+    padding-block-end: 0.15rem;
+    border-block-end: 0;
   }
 
   .guidance-recent__link:hover .guidance-recent__title {
@@ -295,8 +309,18 @@ const copy =
       gap: 0.75rem;
     }
 
+    .guidance-recent {
+      padding: 1.1rem 1.35rem;
+    }
+
     .guidance-recent__list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 2rem;
+    }
+
+    .guidance-recent__list li:nth-last-child(2):nth-child(odd) .guidance-recent__link {
+      padding-block-end: 0.15rem;
+      border-block-end: 0;
     }
   }
 
