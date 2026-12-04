@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+import {coalitionCalculatorBlockMember} from './coalitionCalculator'
 import {informationBoxBlockMember} from './informationBox'
 import {editorialTableBlockMember} from './editorialTable'
 import {expandableSectionBlockMember} from './expandableSection'
@@ -320,6 +321,7 @@ export const publicInformationGuide = defineType({
           ],
         }),
         defineArrayMember({type: 'editorialChart'}),
+        coalitionCalculatorBlockMember,
         editorialTableBlockMember,
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),

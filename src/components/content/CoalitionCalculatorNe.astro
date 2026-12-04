@@ -1,0 +1,14 @@
+---
+import CoalitionCalculator from "./CoalitionCalculator.astro";
+import type { CoalitionCalculatorInput } from "../../lib/coalitionCalculator/normalize.ts";
+
+interface Props {
+  node: CoalitionCalculatorInput;
+  index?: number;
+  isInline?: boolean;
+}
+
+const { node, index } = Astro.props;
+---
+
+<CoalitionCalculator node={node} index={index} language="ne" />
