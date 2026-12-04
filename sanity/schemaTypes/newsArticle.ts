@@ -6,6 +6,7 @@ import {
   AUTHOR_TYPE_OPTIONS,
   getMissingAuthorTypeWarning,
 } from './authorNamePresets'
+import {coalitionCalculatorBlockMember} from './coalitionCalculator'
 import {informationBoxBlockMember} from './informationBox'
 import {editorialTableBlockMember} from './editorialTable'
 import {expandableSectionBlockMember} from './expandableSection'
@@ -326,6 +327,7 @@ export const newsArticle = defineType({
           ],
         }),
         defineArrayMember({type: 'editorialChart'}),
+        coalitionCalculatorBlockMember,
         editorialTableBlockMember,
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),

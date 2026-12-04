@@ -1,0 +1,436 @@
+---
+import type { SupportedLanguage } from "../../i18n/config";
+import {
+  calculateCoalitionTally,
+  formatCoalitionNumber,
+  getCoalitionCopy,
+  normalizeCoalitionCalculator,
+  type CoalitionCalculatorInput,
+} from "../../lib/coalitionCalculator/normalize.ts";
+
+interface Props {
+  node: CoalitionCalculatorInput;
+  language: SupportedLanguage | string;
+  index?: number;
+}
+
+const { node, language, index = 0 } = Astro.props;
+const lang = language === "nb" ? "nb" : "ne";
+const calc = normalizeCoalitionCalculator(node, lang, index);
+const copy = getCoalitionCopy(lang);
+
+const initialSelected = new Set(
+  (calc?.parties ?? [])
+    .filter((party) => party.selectedByDefault)
+    .map((party) => party.code),
+);
+
+const initialTally = calc
+  ? calculateCoalitionTally(
+      calc.parties,
+      initialSelected,
+      calc.totalSeats,
+      calc.majorityThreshold,
+    )
+  : undefined;
+
+const thresholdPercent = calc
+  ? Math.min(98, Math.max(2, (calc.majorityThreshold / calc.totalSeats) * 100))
+  : 50;
+
+const initialStatusText = initialTally
+  ? initialTally.hasMajority
+    ? initialTally.surplusSeats > 0
+      ? copy.majorityReachedLabel(
+          formatCoalitionNumber(initialTally.surplusSeats, lang),
+        )
+      : copy.exactMajorityLabel
+    : copy.missingLabel(formatCoalitionNumber(initialTally.missingSeats, lang))
+  : "";
+
+const titleId = calc?.title
+  ? `coalition-calc-title-${calc.idSuffix}`
+  : undefined;
+---
+
+{
+  calc && initialTally && (
+    <section
+      class="coalition-calc not-prose"
+      aria-labelledby={titleId}
+      aria-label={!titleId ? copy.ariaRegionFallback : undefined}
+      data-language={lang}
+      data-total-seats={String(calc.totalSeats)}
+      data-majority-threshold={String(calc.majorityThreshold)}
+    >
+      {calc.title && (
+        <h3 class="coalition-calc__title" id={titleId}>
+          {calc.title}
+        </h3>
+      )}
+
+      <p class="coalition-calc__intro">{calc.intro}</p>
+
+      <div class="coalition-calc__summary">
+        <div class="coalition-calc__counter">
+          <span class="coalition-calc__count" data-coalition-count>
+            {formatCoalitionNumber(initialTally.selectedSeats, lang)}
+          </span>
+          <span class="coalition-calc__total">
+            {copy.ofSeatsLabel(formatCoalitionNumber(calc.totalSeats, lang))}
+          </span>
+        </div>
+
+        <p
+          class="coalition-calc__status"
+          data-coalition-status
+          data-majority={initialTally.hasMajority ? "true" : "false"}
+          role="status"
+          aria-live="polite"
+        >
+          {initialStatusText}
+        </p>
+      </div>
+
+      <div class="coalition-calc__bar-wrap">
+        <div
+          class="coalition-calc__marker-label"
+          style={`left: ${thresholdPercent.toFixed(3)}%;`}
+        >
+          {copy.majorityMarker(
+            formatCoalitionNumber(calc.majorityThreshold, lang),
+          )}
+        </div>
+        <div class="coalition-calc__track" aria-hidden="true">
+          <div class="coalition-calc__segments" data-coalition-segments>
+            {calc.parties.map(
+              (party) =>
+                party.selectedByDefault && (
+                  <span
+                    class="coalition-calc__segment"
+                    style={`width: ${(party.seats / calc.totalSeats) * 100}%; background-color: ${party.colorHex};`}
+                    title={`${party.name}: ${formatCoalitionNumber(party.seats, lang)} ${copy.seatUnit}`}
+                  />
+                ),
+            )}
+          </div>
+          <span
+            class="coalition-calc__threshold-line"
+            style={`left: ${thresholdPercent.toFixed(3)}%;`}
+          />
+        </div>
+      </div>
+
+      <div class="coalition-calc__grid">
+        {calc.parties.map((party) => (
+          <label
+            class="coalition-calc__card"
+            data-party-card
+            data-selected={party.selectedByDefault ? "true" : "false"}
+            style={`--party-color: ${party.colorHex};`}
+          >
+            <span class="coalition-calc__card-top">
+              <span class="coalition-calc__party-name">{party.name}</span>
+              <input
+                type="checkbox"
+                class="coalition-calc__checkbox"
+                checked={party.selectedByDefault}
+                data-party-checkbox
+                data-party-code={party.code}
+                data-party-name={party.name}
+                data-party-seats={String(party.seats)}
+                data-party-color={party.colorHex}
+                data-default-selected={party.selectedByDefault ? "true" : "false"}
+              />
+            </span>
+            <span class="coalition-calc__seats">
+              {formatCoalitionNumber(party.seats, lang)}
+            </span>
+            <span class="coalition-calc__unit">{copy.seatUnit}</span>
+          </label>
+        ))}
+      </div>
+
+      <div class="coalition-calc__actions">
+        <button
+          type="button"
+          class="coalition-calc__btn"
+          data-coalition-reset
+        >
+          {copy.resetButton}
+        </button>
+        <button
+          type="button"
+          class="coalition-calc__btn"
+          data-coalition-clear
+        >
+          {copy.clearButton}
+        </button>
+      </div>
+
+      {calc.sourceNote && (
+        <p class="coalition-calc__source">{calc.sourceNote}</p>
+      )}
+    </section>
+  )
+}
+
+<script>
+  import { initCoalitionCalculators } from "../../lib/coalitionCalculator/client.ts";
+
+  initCoalitionCalculators();
+  document.addEventListener("astro:page-load", () => {
+    initCoalitionCalculators();
+  });
+</script>
+
+<style>
+  .coalition-calc {
+    margin-block: 2rem;
+    padding: clamp(1.15rem, 3vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, 0.75rem);
+    background: var(--surface, #ffffff);
+    box-shadow: var(--shadow-soft, 0 1px 3px rgb(15 23 42 / 0.05));
+    font-family: inherit;
+    color: var(--text, #111827);
+  }
+
+  .coalition-calc__title {
+    margin: 0 0 0.5rem;
+    color: var(--civic-deep, #0f172a);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  :global(html[lang="ne"]) .coalition-calc__title {
+    font-weight: 600;
+    line-height: 1.48;
+  }
+
+  .coalition-calc__intro {
+    margin: 0 0 1.15rem;
+    color: var(--text, #1f2937);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .coalition-calc__summary {
+    margin-bottom: 1.1rem;
+  }
+
+  .coalition-calc__counter {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    line-height: 1.1;
+  }
+
+  .coalition-calc__count {
+    font-size: clamp(2.1rem, 5vw, 2.75rem);
+    font-weight: 800;
+    color: var(--civic-deep, #0f172a);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coalition-calc__total {
+    color: var(--text-muted, #4b5563);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .coalition-calc__status {
+    margin: 0.4rem 0 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #991b1b;
+  }
+
+  .coalition-calc__status[data-majority="true"] {
+    color: #047857;
+  }
+
+  .coalition-calc__bar-wrap {
+    position: relative;
+    padding-top: 1.55rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .coalition-calc__marker-label {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--civic-deep, #111827);
+  }
+
+  .coalition-calc__track {
+    position: relative;
+    height: 1.35rem;
+    border-radius: 0.35rem;
+    background: #e5e7eb;
+    overflow: visible;
+  }
+
+  .coalition-calc__segments {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.35rem;
+    overflow: hidden;
+  }
+
+  .coalition-calc__segments :global(.coalition-calc__segment) {
+    display: block;
+    height: 100%;
+    flex-shrink: 0;
+    transition: width 160ms ease;
+    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.35);
+  }
+
+  .coalition-calc__threshold-line {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    width: 0;
+    border-left: 2px dashed #111827;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+
+  .coalition-calc__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .coalition-calc__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.72rem 0.85rem 0.72rem 0.95rem;
+    border: 1px solid var(--border-strong, #d1d5db);
+    border-left: 4px solid var(--party-color, #1e64d8);
+    border-radius: 0.45rem;
+    background: #ffffff;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .coalition-calc__card:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    border-left-color: var(--party-color, #1e64d8);
+  }
+
+  .coalition-calc__card[data-selected="true"] {
+    background: color-mix(in srgb, var(--party-color, #1e64d8) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--party-color, #1e64d8) 45%, #d1d5db);
+    border-left-color: var(--party-color, #1e64d8);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  }
+
+  .coalition-calc__card:has(.coalition-calc__checkbox:focus-visible) {
+    outline: 0.16rem solid var(--focus, #1d4ed8);
+    outline-offset: 0.12rem;
+  }
+
+  .coalition-calc__card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .coalition-calc__party-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--civic-deep, #111827);
+    line-height: 1.25;
+  }
+
+  .coalition-calc__checkbox {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--party-color, #1e64d8);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .coalition-calc__seats {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--civic-deep, #111827);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coalition-calc__unit {
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+    line-height: 1.25;
+  }
+
+  .coalition-calc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+  }
+
+  .coalition-calc__btn {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--border-strong, #cbd5e1);
+    border-radius: 0.4rem;
+    background: #ffffff;
+    color: var(--civic-deep, #1f2937);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .coalition-calc__btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  .coalition-calc__btn:focus-visible {
+    outline: 0.16rem solid var(--focus, #1d4ed8);
+    outline-offset: 0.12rem;
+  }
+
+  .coalition-calc__source {
+    margin: 0.95rem 0 0;
+    color: var(--text-soft, #6b7280);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 34rem) {
+    .coalition-calc__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .coalition-calc__card {
+      padding: 0.65rem 0.72rem 0.65rem 0.82rem;
+    }
+
+    .coalition-calc__seats {
+      font-size: 1.3rem;
+    }
+  }
+</style>

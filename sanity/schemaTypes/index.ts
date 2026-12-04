@@ -1,5 +1,6 @@
 import {aiTransparencyPage} from './aiTransparencyPage'
 import {articleSummary} from './articleSummary'
+import {coalitionCalculator, coalitionCalculatorParty} from './coalitionCalculator'
 import {directoryListing} from './directoryListing'
 import {editorialChart} from './editorialChart'
 import {editorialTable} from './editorialTable'
@@ -37,6 +38,8 @@ export const schemaTypes = [
   newsArticle,
   communityEvent,
   directoryListing,
+  coalitionCalculatorParty,
+  coalitionCalculator,
   editorialChart,
   editorialTable,
   expandableSection,
