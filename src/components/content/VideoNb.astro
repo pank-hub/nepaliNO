@@ -1,0 +1,7 @@
+---
+import Video from './Video.astro'
+import type {VideoInput} from './Video.astro'
+interface Props {node: VideoInput}
+const {node} = Astro.props
+---
+<Video node={node} language="nb" />

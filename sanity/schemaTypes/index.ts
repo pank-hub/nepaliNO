@@ -24,6 +24,7 @@ import {publicInformationGuide} from './publicInformationGuide'
 import {publicInformationTopic} from './publicInformationTopic'
 import {readAlso} from './readAlso'
 import {trustPage} from './trustPage'
+import {video} from './video'
 import {
   yrWeather,
   yrWeatherLocation,
@@ -42,6 +43,7 @@ export const schemaTypes = [
   coalitionCalculator,
   editorialChart,
   editorialTable,
+  video,
   expandableSection,
   informationBox,
   mapLocation,

@@ -615,6 +615,13 @@ export const nb = {
 
 
   common: {
+    video: {
+      load: "Last inn video",
+      watchOn: "Se videoen på",
+      watchFacebook: "Se videoen på Facebook",
+      watchExternal: "Se videoen på ekstern nettside",
+      unavailable: "Denne videoen er ikke tilgjengelig.",
+    },
     readAlso: "Les også",
     showMore: "Vis mer",
     showLess: "Vis mindre",

@@ -1,0 +1,139 @@
+---
+import type {SanityImageSource} from '@sanity/image-url'
+import {getTranslations} from '../../i18n'
+import type {SupportedLanguage} from '../../i18n/config'
+import {urlFor} from '../../lib/sanity/image'
+import {isFacebookUrl, parseEmbeddedVideo, safeHttpsUrl} from '../../lib/video/urls'
+
+export interface VideoInput {
+  _type: 'video'
+  _key?: string
+  mode?: string
+  title?: string
+  embedUrl?: string
+  linkUrl?: string
+  cover?: SanityImageSource & {asset?: {_ref?: string}}
+}
+
+interface Props {
+  node: VideoInput
+  language: SupportedLanguage
+}
+
+const {node, language} = Astro.props
+const labels = getTranslations(language).common.video
+const title = typeof node.title === 'string' ? node.title.trim() : ''
+const embedded = node.mode === 'embed' ? parseEmbeddedVideo(node.embedUrl) : undefined
+const link = node.mode === 'link' ? safeHttpsUrl(node.linkUrl) : undefined
+const cover = link && node.cover?.asset?._ref
+  ? urlFor(node.cover).width(960).fit('max').auto('format').url()
+  : undefined
+const directLabel = link && isFacebookUrl(link) ? labels.watchFacebook : labels.watchExternal
+---
+
+{
+  <figure class="article-video">
+    {title && <figcaption class="article-video__title">{title}</figcaption>}
+    {(!title || !(embedded || link)) && <p>{labels.unavailable}</p>}
+    {embedded && (
+      <>
+        <div class="article-video__player" data-video-player>
+          <button
+            type="button"
+            class="article-video__load"
+            data-video-load
+            data-player-url={embedded.playerUrl}
+            data-player-title={title}
+          >
+            <span aria-hidden="true" class="article-video__play">▶</span>
+            <span>{labels.load} YouTube: {title}</span>
+          </button>
+        </div>
+        <a href={embedded.linkUrl} target="_blank" rel="noopener noreferrer">{labels.watchOn} YouTube ↗</a>
+      </>
+    )}
+    {link && (
+      <>
+        {cover && <img class="article-video__cover" src={cover} alt="" loading="lazy" decoding="async" />}
+        <a href={link} target="_blank" rel="noopener noreferrer">{directLabel} ↗</a>
+      </>
+    )}
+  </figure>
+}
+
+<script>
+  function initializeVideoButtons() {
+    document.querySelectorAll<HTMLButtonElement>('[data-video-load]').forEach((button) => {
+      if (button.dataset.videoReady) return
+      button.dataset.videoReady = 'true'
+      button.addEventListener('click', () => {
+        const url = button.dataset.playerUrl
+        if (!url) return
+        const frame = document.createElement('iframe')
+        frame.src = url
+        frame.title = button.dataset.playerTitle || 'Video'
+        frame.allow = 'fullscreen; picture-in-picture'
+        frame.referrerPolicy = 'strict-origin-when-cross-origin'
+        frame.allowFullscreen = true
+        button.replaceWith(frame)
+        frame.focus()
+      })
+    })
+  }
+  initializeVideoButtons()
+  document.addEventListener('astro:page-load', initializeVideoButtons)
+</script>
+
+<style>
+  .article-video {
+    margin-block: 1.75rem;
+    max-width: 100%;
+  }
+  .article-video__title {
+    margin-block-end: 0.6rem;
+    color: var(--civic-deep);
+    font-weight: 700;
+  }
+  .article-video__player {
+    aspect-ratio: 16 / 9;
+    background: #172534;
+    margin-block-end: 0.5rem;
+  }
+  .article-video__load {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    text-align: center;
+  }
+  .article-video__load:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -4px;
+  }
+  .article-video__play {
+    font-size: 2rem;
+  }
+  .article-video__player :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .article-video__cover {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 75vh;
+    height: auto;
+    object-fit: contain;
+    margin-block-end: 0.5rem;
+  }
+</style>
