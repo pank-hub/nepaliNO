@@ -1,0 +1,39 @@
+---
+export const prerender = false
+
+import GuideView from '../../components/articles/GuideView.astro'
+import NewsArticleView from '../../components/articles/NewsArticleView.astro'
+import type {VideoInput} from '../../components/content/Video.astro'
+
+if (!import.meta.env.DEV) return new Response(null, {status: 404})
+
+const body: VideoInput[] = [
+  {_type: 'video', _key: 'youtube', mode: 'embed', title: 'YouTube fixture', embedUrl: 'https://youtu.be/M7lc1UVf-VE'},
+  {_type: 'video', _key: 'vimeo', mode: 'link', title: 'Vimeo fixture', linkUrl: 'https://vimeo.com/76979871'},
+  {_type: 'video', _key: 'link', mode: 'link', title: 'Facebook fixture', linkUrl: 'https://www.facebook.com/reel/123'},
+]
+const preview = Astro.url.searchParams.get('preview') === '1'
+const guide = Astro.url.searchParams.get('view') === 'guide'
+---
+{guide ? (
+  <GuideView
+    language="ne"
+    preview={preview}
+    guide={{
+      _id: 'video-local-fixture', title: 'Video fixture guide', slug: 'video-fixture', language: 'ne',
+      summary: 'Local video fixture.', topic: 'other', body, responsibleAgency: 'Fixture',
+      officialSourceUrl: 'https://example.com/', editorialReviewer: 'Fixture',
+      publishedAt: '2026-01-01T00:00:00Z', lastReviewedAt: '2026-01-01', nextReviewAt: '2027-01-01',
+    }}
+  />
+) : (
+  <NewsArticleView
+    language="ne"
+    preview={preview}
+    article={{
+      _id: 'video-local-fixture', title: 'Video fixture news', slug: 'video-fixture', language: 'ne',
+      summary: 'Local video fixture.', newsRegion: 'norway', category: 'current-affairs',
+      authorName: 'Fixture', publishedAt: '2026-01-01T00:00:00Z', body,
+    }}
+  />
+)}

@@ -13,6 +13,7 @@ import {expandableSectionBlockMember} from './expandableSection'
 import {readAlsoBlockMember} from './readAlso'
 import {searchKeywordsField} from './searchKeywords'
 import {newsCategoryOptions} from './newsCategories'
+import {videoBlockMember} from './video'
 
 export const newsArticle = defineType({
   name: 'newsArticle',
@@ -329,6 +330,7 @@ export const newsArticle = defineType({
         defineArrayMember({type: 'editorialChart'}),
         coalitionCalculatorBlockMember,
         editorialTableBlockMember,
+        videoBlockMember,
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),
         defineArrayMember({type: 'yrWeather'}),

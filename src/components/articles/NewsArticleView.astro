@@ -9,6 +9,9 @@ import CoalitionCalculatorNe from '../../components/content/CoalitionCalculatorN
 import CoalitionCalculatorNb from '../../components/content/CoalitionCalculatorNb.astro'
 import EditorialTableNe from '../../components/content/EditorialTableNe.astro'
 import EditorialTableNb from '../../components/content/EditorialTableNb.astro'
+import VideoNe from '../../components/content/VideoNe.astro'
+import VideoNb from '../../components/content/VideoNb.astro'
+import type {VideoInput} from '../../components/content/Video.astro'
 import ExpandableSectionNe from '../../components/content/ExpandableSectionNe.astro'
 import ExpandableSectionNb from '../../components/content/ExpandableSectionNb.astro'
 import InformationBoxNe from '../../components/content/InformationBoxNe.astro'
@@ -119,6 +122,7 @@ export interface NewsArticle {
     | (EditorialChartInput & {_type: 'editorialChart'; _key?: string})
     | (CoalitionCalculatorInput & {_type: 'coalitionCalculator'; _key?: string})
     | (EditorialTableInput & {_type: 'editorialTable'; _key?: string})
+    | VideoInput
     | (InformationBoxInput & {_type: 'informationBox'; _key?: string})
     | (LocationMapBlock & {_type: 'locationMap'; _key?: string})
     | (YrWeatherBlockInput & {_type: 'yrWeather'; _key?: string})
@@ -190,6 +194,7 @@ const portableTextComponents = {
     editorialChart: language === 'ne' ? EditorialChartNe : EditorialChartNb,
     coalitionCalculator: language === 'ne' ? CoalitionCalculatorNe : CoalitionCalculatorNb,
     editorialTable: language === 'ne' ? EditorialTableNe : EditorialTableNb,
+    video: language === 'ne' ? VideoNe : VideoNb,
     informationBox: language === 'ne' ? InformationBoxNe : InformationBoxNb,
     locationMap: language === 'ne' ? LocationMapNe : LocationMapNb,
     yrWeather: language === 'ne' ? YrWeatherNe : YrWeatherNb,

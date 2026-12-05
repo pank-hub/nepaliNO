@@ -6,6 +6,7 @@ import {editorialTableBlockMember} from './editorialTable'
 import {expandableSectionBlockMember} from './expandableSection'
 import {readAlsoBlockMember} from './readAlso'
 import {searchKeywordsField} from './searchKeywords'
+import {videoBlockMember} from './video'
 import {publicInformationGuideTopics} from './publicInformationGuideTopics'
 
 export const publicInformationGuide = defineType({
@@ -323,6 +324,7 @@ export const publicInformationGuide = defineType({
         defineArrayMember({type: 'editorialChart'}),
         coalitionCalculatorBlockMember,
         editorialTableBlockMember,
+        videoBlockMember,
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),
         defineArrayMember({type: 'yrWeather'}),

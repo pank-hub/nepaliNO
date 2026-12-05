@@ -605,6 +605,13 @@ export const ne = {
 
 
   common: {
+    video: {
+      load: "भिडियो लोड गर्नुहोस्",
+      watchOn: "यहाँ भिडियो हेर्नुहोस्:",
+      watchFacebook: "Facebook मा भिडियो हेर्नुहोस्",
+      watchExternal: "बाहिरी वेबसाइटमा भिडियो हेर्नुहोस्",
+      unavailable: "यो भिडियो अहिले उपलब्ध छैन।",
+    },
     readAlso: "यो पनि पढ्नुहोस्",
     showMore: "थप हेर्नुहोस्",
     showLess: "कम देखाउनुहोस्",
