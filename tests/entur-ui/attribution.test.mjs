@@ -11,7 +11,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 const EXPECTED = {
   nb: "Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Entur AS. Reiseinformasjonen er sammenstilt av nepali.no. Stedsdata kan inneholde © OpenStreetMap-bidragsytere.",
-  ne: "यसमा Entur AS ले उपलब्ध गराएको Norsk lisens for offentlige data (NLOD) अन्तर्गतको डेटा समावेश छ। यात्रा जानकारी nepali.no ले व्यवस्थित गरेको हो। स्थान डेटामा © OpenStreetMap योगदानकर्ताहरू समावेश हुन सक्छन्।",
+  ne: "यसमा Entur AS ले Norsk lisens for offentlige data (NLOD) अन्तर्गत उपलब्ध गराएको डेटा प्रयोग गरिएको छ। यात्रासम्बन्धी विवरण nepali.no ले व्यवस्थित गरेको हो। स्थानसम्बन्धी डेटामा © OpenStreetMap योगदानकर्ताहरू को विवरण समावेश हुन सक्छ।",
   en: "Contains data made available by Entur AS under the Norwegian Licence for Open Government Data (NLOD). Travel information is arranged by nepali.no. Place data may include © OpenStreetMap contributors.",
 };
 const renderAvailable = async (language) => {
@@ -178,7 +178,7 @@ test("corrected travel privacy wording states the data flow without denying oper
   const required = {
     en: [/via nepali\.no to Entur/, /coordinates and requested time are sent to Entur/, /not directly from your browser/, /does not store your starting place or journey history/],
     nb: [/via nepali\.no til Entur/, /koordinater og ønsket tidspunkt sendes til Entur/, /ikke direkte fra nettleseren din/, /lagrer ikke startstedet ditt eller reisehistorikken din/],
-    ne: [/nepali\.no मार्फत Entur मा पठाइन्छ/, /निर्देशांक र चाहिएको समय Entur मा पठाइन्छ/, /ब्राउजरबाट सीधै होइन/, /यात्रा इतिहास भण्डारण गर्दैन/],
+    ne: [/nepali\.no मार्फत Entur मा पठाइन्छ/, /छान्नुभएको स्थान \(लोकेसन\) र समय पनि Entur मा पठाइन्छ/, /ब्राउजरबाट सीधै नभई/, /यात्राको इतिहास सुरक्षित राख्दैन/],
   };
   for (const [language, patterns] of Object.entries(required)) {
     const text = travelHelp[language].privacy;
