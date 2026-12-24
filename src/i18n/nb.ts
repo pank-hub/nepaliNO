@@ -373,15 +373,12 @@ export const nb = {
       "Kontrollert betyr at nepali.no har gjennomgått den angitte informasjonen på en bestemt dato. Det er ikke en anbefaling eller garanti for tjenesten eller kvaliteten.",
     verificationScope: "Hva som er kontrollert",
     verificationScopes: {
-      "entity-identity":
-        "Virksomhetens eller tjenestens identitet er kontrollert",
-      "organization-number": "Organisasjonsnummeret er kontrollert",
-      "public-contact": "Offentlige kontaktopplysninger er kontrollert",
-      "community-connection":
-        "Tilknytningen til Nepal eller det nepalske miljøet er kontrollert",
-      "website-authority":
-        "Nettstedet eller representantens fullmakt er kontrollert",
-      "professional-claim": "Regulert faglig påstand er kontrollert",
+      "entity-identity": "Virksomhetens eller tjenestens identitet",
+      "organization-number": "Organisasjonsnummer",
+      "public-contact": "Offentlige kontaktopplysninger",
+      "community-connection": "Tilknytning til Nepal eller det nepalske miljøet",
+      "website-authority": "Nettsted eller representantens fullmakt",
+      "professional-claim": "Regulert faglig påstand",
     },
     lastVerified: "Sist kontrollert",
     nextReview: "Neste kontroll",
