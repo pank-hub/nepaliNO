@@ -332,9 +332,17 @@ const socialLinks = [
     <div class="container listing-layout">
       <main class="listing-content">
         <section class="connection-panel" aria-labelledby="connection-heading">
-          <p class="eyebrow">{directoryLabels.connection}</p>
-          <h2 id="connection-heading">{connectionLabels.join(' · ')}</h2>
-          <p>{listing.connectionExplanation}</p>
+          <h2 id="connection-heading" class="eyebrow connection-panel__heading">
+            {directoryLabels.connection}
+          </h2>
+          <p class="connection-panel__explanation">{listing.connectionExplanation}</p>
+          {connectionLabels.length > 0 && (
+            <ul class="connection-tags">
+              {connectionLabels.map((label) => (
+                <li>{label}</li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {listing.description && listing.description.length > 0 && (
@@ -658,14 +666,36 @@ const socialLinks = [
     background: var(--surface-warm);
   }
 
-  .connection-panel h2 {
-    margin-block-start: 0.45rem;
-    font-size: clamp(1.3rem, 3vw, 1.75rem);
+  .connection-panel__heading {
+    color: var(--brand);
+    font-size: 0.92rem;
+    font-weight: 700;
   }
 
-  .connection-panel p:not(.eyebrow) {
-    margin-block-start: 0.75rem;
+  .connection-panel__explanation {
+    margin-block-start: 0.65rem;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .connection-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-start: 1rem;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .connection-tags li {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #ffffff;
     color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   .listing-description {
