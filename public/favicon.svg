@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .fimb { fill: #ffffff; }
+    .red { fill: #c62a1f; }
+    .blue { fill: #172534; }
+    @media (prefers-color-scheme: dark) {
+      .red { fill: #d9362b; }
+      .blue { fill: #1d4f91; }
+    }
+  </style>
+  <rect class="fimb" x="15.5" y="8" width="13" height="48"/>
+  <path class="fimb" d="M7 24H45.5L49.5 30.5L45.5 37H7V24Z"/>
+  <path class="red" d="M11 8H15.5V24H7V12C7 9.79 8.79 8 11 8Z"/>
+  <path class="red" d="M7 37H15.5V56H11C8.79 56 7 54.21 7 52V37Z"/>
+  <path class="red" d="M28.5 8L54.5 24H28.5V8Z"/>
+  <path class="red" d="M28.5 37L57 56H28.5V37Z"/>
+  <rect class="blue" x="18.5" y="8" width="7" height="48"/>
+  <path class="blue" d="M7 27H43.8L46.6 30.5L43.8 34H7V27Z"/>
+</svg>
