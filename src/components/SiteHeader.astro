@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro'
 import {forumPilot} from '../config/forum'
 import {isSectionEnabled, resolveAlternatePath} from '../config/languageSections'
 import {getTranslations} from '../i18n'
@@ -56,7 +57,7 @@ const isActive = (href: string) => {
   <div class="site-header__bar">
     <div class="container site-header__inner">
       <a class="brand" href={`/${language}/`} aria-label={`${labels.navigation.home} | nepali.no`}>
-        <span class="brand__symbol" aria-hidden="true">ने</span>
+        <span class="brand__symbol" aria-hidden="true"><BrandMark variant="light" /></span>
         <span class="brand__name">nepali<span>.no</span></span>
       </a>
 
@@ -148,18 +149,12 @@ const isActive = (href: string) => {
   }
 
   .brand__symbol {
-    display: grid;
-    width: 2.2rem;
-    height: 2.2rem;
-    place-items: center;
-    border-radius: 0.8rem 0.8rem 0.8rem 0.2rem;
-    background: var(--brand);
-    color: #ffffff;
-    font-family: "Noto Sans Devanagari Variable", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 720;
-    line-height: 1;
-    box-shadow: none;
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
   }
 
   .brand__name {

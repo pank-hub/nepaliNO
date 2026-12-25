@@ -1,5 +1,6 @@
 ---
 import "../../../styles/global.css";
+import BrandMark from "../../../components/BrandMark.astro";
 import DirectorySubmissionForm from "../../../components/directory/DirectorySubmissionForm.astro";
 import { en } from "../../../i18n/en";
 
@@ -106,6 +107,10 @@ const counties = {
     <meta name="robots" content="noindex, nofollow" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#172534" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{copy.metaTitle}</title>
   </head>
   <body class="english-directory-submission-page">
@@ -118,7 +123,7 @@ const counties = {
           href="/ne/directory/"
           aria-label="nepali.no Community Directory"
         >
-          <span class="service-brand__symbol" aria-hidden="true">ने</span>
+          <span class="service-brand__symbol" aria-hidden="true"><BrandMark variant="light" /></span>
           <span class="service-brand__name">nepali<span>.no</span></span>
         </a>
         <span class="service-label">Community Directory submission service</span
@@ -203,16 +208,12 @@ const counties = {
     text-decoration: none;
   }
   .service-brand__symbol {
-    display: grid;
+    display: inline-flex;
     width: 2.45rem;
     height: 2.45rem;
-    place-items: center;
-    border-radius: 0.8rem 0.8rem 0.8rem 0.2rem;
-    background: var(--brand);
-    color: #fff;
-    font-family: "Noto Sans Devanagari Variable", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 720;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
   }
   .service-brand__name {
     font-size: 1.18rem;
