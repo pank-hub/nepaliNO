@@ -5,6 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   formatHolidayNumber,
+  formatHolidayYear,
   formatIsoDateRange,
   getHolidayCalculatorCopy,
   normalizeHolidayCalculator,
@@ -73,7 +74,7 @@ const pctInputId = `hc-pct-${calc?.idSuffix ?? index}`;
           data-active={calc.defaultTab === "planner" ? "true" : "false"}
           aria-selected={calc.defaultTab === "planner" ? "true" : "false"}
         >
-          {copy.tabPlanner} ({formatHolidayNumber(calc.year, lang)})
+          {copy.tabPlanner} ({formatHolidayYear(calc.year, lang)})
         </button>
         <button
           type="button"
@@ -186,7 +187,7 @@ const pctInputId = `hc-pct-${calc?.idSuffix ?? index}`;
           <div class="hc-cal__header">
             <span class="hc-cal__month-label" data-hc-month-label>
               {MONTH_NAMES[lang][calc.defaultFocusMonth - 1]}{" "}
-              {formatHolidayNumber(calc.year, lang)}
+              {formatHolidayYear(calc.year, lang)}
             </span>
             <div class="hc-legend">
               <span class="hc-legend__item">

@@ -5,6 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   formatHolidayNumber,
+  formatHolidayYear,
   formatIsoDateRange,
   formatShortIsoDate,
   getHolidayCalculatorCopy,
@@ -113,7 +114,7 @@ export const enhanceHolidayCalculator = (rootEl: HTMLElement): void => {
 
     const monthName = MONTH_NAMES[language][activeMonth - 1] || ''
     if (calendarMonthLabelEl) {
-      calendarMonthLabelEl.textContent = `${monthName} ${formatHolidayNumber(year, language)}`
+      calendarMonthLabelEl.textContent = `${monthName} ${formatHolidayYear(year, language)}`
     }
 
     if (calendarGridEl) {

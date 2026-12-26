@@ -71,6 +71,16 @@ export interface HolidayPayResult {
 
 const NEPALI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९']
 
+export const formatHolidayYear = (
+  year: number,
+  language: HolidayCalculatorLanguage,
+): string => {
+  const plain = String(Math.round(Number.isFinite(year) ? year : 2027))
+  return language === 'ne'
+    ? plain.replace(/\d/g, (d) => NEPALI_DIGITS[Number(d)] ?? d)
+    : plain
+}
+
 export const formatHolidayNumber = (
   value: number,
   language: HolidayCalculatorLanguage,
@@ -680,7 +690,7 @@ export const normalizeHolidayCalculator = (
   const defaultFocusMonth = presets[0]?.month || 3
 
   const copy = getHolidayCalculatorCopy(language)
-  const yearText = formatHolidayNumber(year, language)
+  const yearText = formatHolidayYear(year, language)
   const wdText = formatHolidayNumber(weekdayRedDayCount, language)
 
   const title =
