@@ -1,0 +1,13 @@
+---
+import HolidayCalculator from "./HolidayCalculator.astro";
+import type { HolidayCalculatorInput } from "../../lib/holidayCalculator/normalize.ts";
+
+interface Props {
+  node: HolidayCalculatorInput;
+  index?: number;
+}
+
+const { node, index = 0 } = Astro.props;
+---
+
+<HolidayCalculator node={node} index={index} language="ne" />

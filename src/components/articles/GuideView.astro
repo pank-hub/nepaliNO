@@ -9,6 +9,8 @@ import EditorialChartNe from '../../components/content/EditorialChartNe.astro'
 import EditorialChartNb from '../../components/content/EditorialChartNb.astro'
 import CoalitionCalculatorNe from '../../components/content/CoalitionCalculatorNe.astro'
 import CoalitionCalculatorNb from '../../components/content/CoalitionCalculatorNb.astro'
+import HolidayCalculatorNe from '../../components/content/HolidayCalculatorNe.astro'
+import HolidayCalculatorNb from '../../components/content/HolidayCalculatorNb.astro'
 import EditorialTableNe from '../../components/content/EditorialTableNe.astro'
 import EditorialTableNb from '../../components/content/EditorialTableNb.astro'
 import VideoNe from '../../components/content/VideoNe.astro'
@@ -39,6 +41,7 @@ import {urlFor} from '../../lib/sanity/image'
 import {RECENT_NEWS_FOR_GUIDE_QUERY} from '../../lib/sanity/queries'
 import type {EditorialChartInput} from '../../lib/editorialChart/types'
 import type {CoalitionCalculatorInput} from '../../lib/coalitionCalculator/normalize.ts'
+import type {HolidayCalculatorInput} from '../../lib/holidayCalculator/normalize.ts'
 import type {EditorialTableInput} from '../../lib/editorialTable/normalize.ts'
 import type {InformationBoxInput} from '../../lib/informationBox/normalize.ts'
 import type {ArticleSummaryInput} from '../../lib/articleSummary/normalize.ts'
@@ -120,6 +123,7 @@ export interface GuideDocument {
       }
     | (EditorialChartInput & {_type: 'editorialChart'; _key?: string})
     | (CoalitionCalculatorInput & {_type: 'coalitionCalculator'; _key?: string})
+    | (HolidayCalculatorInput & {_type: 'holidayCalculator'; _key?: string})
     | (EditorialTableInput & {_type: 'editorialTable'; _key?: string})
     | VideoInput
     | (InformationBoxInput & {_type: 'informationBox'; _key?: string})
@@ -186,6 +190,7 @@ const portableTextComponents = {
     image: SanityPortableImage,
     editorialChart: language === 'ne' ? EditorialChartNe : EditorialChartNb,
     coalitionCalculator: language === 'ne' ? CoalitionCalculatorNe : CoalitionCalculatorNb,
+    holidayCalculator: language === 'ne' ? HolidayCalculatorNe : HolidayCalculatorNb,
     editorialTable: language === 'ne' ? EditorialTableNe : EditorialTableNb,
     video: language === 'ne' ? VideoNe : VideoNb,
     informationBox: language === 'ne' ? InformationBoxNe : InformationBoxNb,
