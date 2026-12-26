@@ -1,9 +1,9 @@
 # nepali.no Owner & Developer Handover
 
-**Status date:** 25 November 2026
+**Status date:** 5 December 2026
 **Repository:** `pank-hub/nepaliNO`
 **Current owner & final decision-maker:** Pankaj Kafley
-**Current `main` checkpoint:** `f2f2235` (`PR #134` Nepalis in Norway SSB stats hub & Sanity chart importer, squash-merged 19 November 2026)
+**Current `main` checkpoint:** `63e9c0f` (`PR #155` shared article Video block, squash-merged 5 December 2026)
 **Production deployment status:** Verify the deployed Vercel revision independently; a merged commit is not proof of deployment.
 
 ---
@@ -22,6 +22,7 @@ This document is the **single canonical handover and operations handbook** for a
 
 | PR / SHA | Date | Scope | Key Operational Impact |
 | :--- | :--- | :--- | :--- |
+| `#155` (`63e9c0f`) | 2026-12-05 | Shared article Video block | Optional click-to-load YouTube embeds and external video links for News and Guides; Vimeo embeds and video uploads remain deferred. |
 | `#134` (`f2f2235`) | 2026-11-19 | Nepalis in Norway Stats Hub & SSB Importer | Added `/ne/stats/` SSR hub (`12h` CDN cache + snapshot fallback across 7 SSB PxWebApi v2 tables) with interactive charts & MapLibre city map, plus Sanity Studio `Import from SSB` tool on `editorialChart`. |
 | `#133` (`dd20bf5`) | 2026-11-19 | Docs consolidation | Consolidated handover, progress archive (`PROJECT_PROGRESS_ARCHIVE_TO_2026-11-19.md`), and Gigahost/Discourse runbook into `DEVELOPER_HANDOVER.md`. |
 | `#132` (`87c2438`) | 2026-11-19 | Interactive editorial charts | Progressive tooltips, crosshair snapping, keyboard arrows, legend series toggles, donut center readout, scroll reveal, `Chart \| Table` toggle, UTF-8 BOM CSV export, `nepali.no` footer badge. |
@@ -98,6 +99,15 @@ nepali.no runs across separate managed services. **For an ownership handover, tr
 - **Events & Directory:** Public listings/details + private `submissions` forms (Resend notifications, Vercel Hobby WAF rate limit, never auto-published). Multi-date Events use `additionalDates` (`src/lib/eventOccurrences.ts`); organizer phone/email only project/render when `organizerContactPermission == true`; ticket copy lives in `src/lib/eventAccess.ts` (no third-party analytics/tracking scripts).
 - **Trust Pages (`src/pages/[lang]/{about,transparency,privacy,contact}.astro`):** On-demand SSR fetching live Sanity `trustPage` documents (`useCdn: false`) with local fallbacks — editorial updates publish immediately without redeploying.
 - **Information Boxes (`src/components/content/InformationBox*.astro`, `sanity/schemaTypes/informationBox.ts`):** Shared `important` / `attention` / `tip` / `fact` callout block in News & Guides (`npm run test:information-box`).
+
+### Shared article Video block
+
+- **Studio:** The optional `Video` Portable Text block is registered via [video.ts](sanity/schemaTypes/video.ts) and [index.ts](sanity/schemaTypes/index.ts) in News [Article Content](sanity/schemaTypes/newsArticle.ts) and [Guide Content](sanity/schemaTypes/publicInformationGuide.ts). Editors choose **Embed a YouTube video** or **Link to a video** and supply a descriptive title; link mode may have an editor-supplied cover image.
+- **YouTube:** HTTPS `youtube.com`, `www.youtube.com`, or `m.youtube.com` `/watch?v=<id>`, `/shorts/<id>`, and `/embed/<id>`, plus `youtu.be/<id>`, support 11-character video IDs. [URL validation](src/lib/video/urls.ts) checks exact hosts and formats and constructs a `https://www.youtube-nocookie.com/embed/<id>` player URL; pasted iframe HTML, malformed URLs, lookalike hosts, credentials, and non-HTTPS URLs are rejected. External links must be safe HTTPS URLs without credentials or non-default ports.
+- **Reader experience:** The shared [Video.astro](src/components/content/Video.astro) renderer loads no YouTube iframe, thumbnail, script, or other YouTube request before reader activation and does not autoplay. A localized, keyboard-operable button loads the player; a direct link remains available before and after activation. The responsive 16:9 player and visible focus treatment support mobile and keyboard use. Nepali and Norwegian wrappers are [VideoNe.astro](src/components/content/VideoNe.astro) and [VideoNb.astro](src/components/content/VideoNb.astro).
+- **Other providers and deferred work:** Vimeo, Facebook/Reels, and other safe HTTPS video URLs are external links only; no Vimeo player or Facebook SDK is loaded. Vimeo inline playback was deferred after one “Rights issue” and another public sample briefly played then showed “Player error”; the cause was not established. MP4 uploads and WebVTT captions are deferred. Sanity dataset assets are publicly accessible by URL: never assume uploaded video is private because an article is a draft.
+- **Rendering and security:** [NewsArticleView.astro](src/components/articles/NewsArticleView.astro) and [GuideView.astro](src/components/articles/GuideView.astro) use the same renderer in public pages and authenticated Draft Preview; existing preview authentication and language gates remain in force. No CSP change was required in the repository: [preview headers](src/lib/preview/config.ts) restrict `frame-ancestors`, not `frame-src`. Check hosted CSP independently; any restrictive `frame-src` must allow the exact YouTube player origin `https://www.youtube-nocookie.com`, without wildcards or arbitrary embeds.
+- **Operations:** Nepali and Norwegian Privacy Trust Page disclosures were updated and published before this release. Verify the hosted Studio and production playback independently; a successful build or merge does not prove deployment. [editorial-video.md](docs/editorial-video.md) covers editor guidance and the development-only fixture ([video-test.astro](src/pages/dev/video-test.astro), 404 in production). Focused tests: [video.test.mjs](tests/video/video.test.mjs) and [studio.test.mjs](tests/video/studio.test.mjs), run with `npx tsx --test tests/video/*.test.mjs`.
 
 ### Editorial Charts (`src/components/content/EditorialChart.astro`, `docs/editorial-charts.md`)
 
@@ -236,6 +246,7 @@ nepali.no runs across separate managed services. **For an ownership handover, tr
 - `COMMUNITY_DIRECTORY_ARCHITECTURE.md` & `EVENT_SUBMISSION_ARCHITECTURE.md`: private submission workflows & schemas
 - `TRANSLATION_MODULE_ARCHITECTURE.md` & `TRANSLATION_OPERATOR_GUIDE.md`: Translation Editor contract
 - `docs/guidance-hub.md`, `docs/news-hub.md`, `docs/news-category-migration.md`, `docs/shared-content-search.md`, `docs/editorial-charts.md`: editorial subsystem guides
+- [docs/editorial-video.md](docs/editorial-video.md): article Video block editor guidance and local review
 - `src/lib/entur/README.md`: Entur adapter & rate-limiting contract
 - `PROJECT_PROGRESS.md`, `PROJECT_PROGRESS_ARCHIVE_TO_2026-11-19.md`, `PROJECT_PROGRESS_ARCHIVE_TO_2026-08-08.md`: pointer & historical progress archives
 - `DISCOURSE_GIGAHOST_RUNBOOK.md` & `FORUM_ARCHITECTURE_AND_GOVERNANCE.md`: retained legacy files (superseded by Section 7 above)
