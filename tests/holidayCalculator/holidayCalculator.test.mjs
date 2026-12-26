@@ -5,6 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   computeEasterSunday,
+  formatHolidayYear,
   formatIsoDateRange,
   getNorwegianRedDays,
   normalizeHolidayCalculator,
@@ -67,6 +68,8 @@ test('calculates continuous 2027 leave streaks accurately', () => {
   assert.equal(resRomjul.longestStreakStart, '2027-12-25')
   assert.equal(resRomjul.longestStreakEnd, '2028-01-02')
 
+  assert.equal(formatHolidayYear(2027, 'ne'), '२०२७')
+  assert.equal(formatHolidayYear(2027, 'nb'), '2027')
   assert.equal(formatIsoDateRange('2027-03-20', '2027-03-29', 'ne'), '२०–२९ मार्च')
   assert.equal(formatIsoDateRange('2027-12-25', '2028-01-02', 'ne'), '२५ डिसेम्बर – २ जनवरी')
 })
