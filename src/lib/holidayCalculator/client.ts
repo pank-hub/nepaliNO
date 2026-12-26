@@ -5,6 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   formatHolidayNumber,
+  formatIsoDateRange,
   formatShortIsoDate,
   getHolidayCalculatorCopy,
   getIsoWeekday,
@@ -83,11 +84,14 @@ export const enhanceHolidayCalculator = (rootEl: HTMLElement): void => {
 
     if (streakBannerEl) {
       if (summary.leaveDaysUsed > 0 && summary.longestStreakStart && summary.longestStreakEnd) {
-        const startText = formatShortIsoDate(summary.longestStreakStart, language)
-        const endText = formatShortIsoDate(summary.longestStreakEnd, language)
+        const rangeText = formatIsoDateRange(
+          summary.longestStreakStart,
+          summary.longestStreakEnd,
+          language,
+        )
         const daysText = formatHolidayNumber(summary.longestStreakDays, language)
         const ratioText = formatHolidayNumber(summary.efficiencyRatio, language, 1)
-        streakBannerEl.textContent = `${copy.streakRangeLabel(startText, endText, daysText)} · ${copy.efficiencyText(ratioText)}`
+        streakBannerEl.textContent = `${copy.streakRangeLabel(rangeText, daysText)} · ${copy.efficiencyText(ratioText)}`
         streakBannerEl.dataset.hasSelection = 'true'
       } else {
         streakBannerEl.textContent = copy.emptySelectionHint

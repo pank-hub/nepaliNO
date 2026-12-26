@@ -5,7 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   formatHolidayNumber,
-  formatShortIsoDate,
+  formatIsoDateRange,
   getHolidayCalculatorCopy,
   normalizeHolidayCalculator,
   type HolidayCalculatorInput,
@@ -150,8 +150,11 @@ const pctInputId = `hc-pct-${calc?.idSuffix ?? index}`;
         >
           {initialStreak.longestStreakStart && initialStreak.longestStreakEnd
             ? `${copy.streakRangeLabel(
-                formatShortIsoDate(initialStreak.longestStreakStart, lang),
-                formatShortIsoDate(initialStreak.longestStreakEnd, lang),
+                formatIsoDateRange(
+                  initialStreak.longestStreakStart,
+                  initialStreak.longestStreakEnd,
+                  lang,
+                ),
                 formatHolidayNumber(initialStreak.longestStreakDays, lang),
               )} · ${copy.efficiencyText(
                 formatHolidayNumber(initialStreak.efficiencyRatio, lang, 1),

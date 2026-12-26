@@ -5,6 +5,7 @@ import {
   calculateHolidayPay,
   calculateLeaveStreaks,
   computeEasterSunday,
+  formatIsoDateRange,
   getNorwegianRedDays,
   normalizeHolidayCalculator,
 } from '../../src/lib/holidayCalculator/normalize.ts'
@@ -59,11 +60,15 @@ test('calculates continuous 2027 leave streaks accurately', () => {
   // Romjul 2027: Mon 27 - Fri 31 Dec (5 days) -> Sat 25 Dec 2027 - Sun 2 Jan 2028 (9 days)
   const romjul = presets.find((p) => p.id === 'romjul')
   assert.ok(romjul)
+  assert.equal(romjul.labelNe, 'क्रिसमस–नयाँ वर्ष (रोम्युल): ५ बिदा → ९ दिन छुट्टी')
   const resRomjul = calculateLeaveStreaks(2027, redDates, new Set(romjul.leaveDates), 25)
   assert.equal(resRomjul.leaveDaysUsed, 5)
   assert.equal(resRomjul.longestStreakDays, 9)
   assert.equal(resRomjul.longestStreakStart, '2027-12-25')
   assert.equal(resRomjul.longestStreakEnd, '2028-01-02')
+
+  assert.equal(formatIsoDateRange('2027-03-20', '2027-03-29', 'ne'), '२०–२९ मार्च')
+  assert.equal(formatIsoDateRange('2027-12-25', '2028-01-02', 'ne'), '२५ डिसेम्बर – २ जनवरी')
 })
 
 test('calculates helligdag pay and enforces 50% statutory floor on 1/17 May', () => {

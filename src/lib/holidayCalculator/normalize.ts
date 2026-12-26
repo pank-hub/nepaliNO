@@ -262,6 +262,7 @@ export const getNorwegianRedDays = (year: number): NorwegianRedDay[] => {
 }
 
 export const buildSmartPresets = (year: number): LeavePreset[] => {
+  const redDates = new Set(getNorwegianRedDays(year).map((d) => d.date))
   const easter = computeEasterSunday(year)
   const easterMonBefore = addDaysIso(easter, -6)
   const easterTueBefore = addDaysIso(easter, -5)
@@ -278,6 +279,7 @@ export const buildSmartPresets = (year: number): LeavePreset[] => {
     const iso = toIsoDate(year, 12, d)
     if (getIsoWeekday(iso) < 5) romjulWeekdays.push(iso)
   }
+  const romjulStreak = calculateLeaveStreaks(year, redDates, new Set(romjulWeekdays)).longestStreakDays
 
   return [
     {
@@ -303,8 +305,8 @@ export const buildSmartPresets = (year: number): LeavePreset[] => {
     },
     {
       id: 'romjul',
-      labelNe: `रोम्युल (क्रिसमस): ${formatHolidayNumber(romjulWeekdays.length, 'ne')} बिदा`,
-      labelNb: `Romjul: ${romjulWeekdays.length} feriedager`,
+      labelNe: `क्रिसमस–नयाँ वर्ष (रोम्युल): ${formatHolidayNumber(romjulWeekdays.length, 'ne')} बिदा → ${formatHolidayNumber(romjulStreak, 'ne')} दिन छुट्टी`,
+      labelNb: `Romjul: ${romjulWeekdays.length} feriedager → ${romjulStreak} dager fri`,
       month: 12,
       leaveDates: romjulWeekdays,
     },
@@ -471,6 +473,20 @@ export const formatShortIsoDate = (iso: string, language: HolidayCalculatorLangu
   return `${formatHolidayNumber(d, language)} ${monthLabel}`
 }
 
+export const formatIsoDateRange = (
+  startIso: string,
+  endIso: string,
+  language: HolidayCalculatorLanguage,
+): string => {
+  const [sy, sm, sd] = startIso.split('-').map(Number)
+  const [ey, em, ed] = endIso.split('-').map(Number)
+  if (sy === ey && sm === em) {
+    const monthLabel = MONTH_NAMES[language][(sm || 1) - 1] || String(sm)
+    return `${formatHolidayNumber(sd || 1, language)}–${formatHolidayNumber(ed || 1, language)} ${monthLabel}`
+  }
+  return `${formatShortIsoDate(startIso, language)} – ${formatShortIsoDate(endIso, language)}`
+}
+
 export interface HolidayCalculatorCopy {
   ariaRegionFallback: string
   defaultTitle: (yearText: string) => string
@@ -485,7 +501,7 @@ export interface HolidayCalculatorCopy {
   metricRemaining: string
   daysUnit: string
   efficiencyText: (ratioText: string) => string
-  streakRangeLabel: (start: string, end: string, days: string) => string
+  streakRangeLabel: (rangeText: string, days: string) => string
   emptySelectionHint: string
   legendRedDay: string
   legendLeaveDay: string
@@ -536,7 +552,7 @@ export const getHolidayCalculatorCopy = (
       metricRemaining: 'Gjenværende av 25',
       daysUnit: 'dager',
       efficiencyText: (r) => `${r}× effekt per feriedag`,
-      streakRangeLabel: (s, e, d) => `Lengste sammenhengende fri: ${s} – ${e} (${d} dager)`,
+      streakRangeLabel: (range, d) => `Lengste sammenhengende fri: ${range} (${d} dager)`,
       emptySelectionHint: 'Klikk på en hverdag i kalenderen eller velg et forslag over for å se sammenhengende fri.',
       legendRedDay: 'Rød dag (helligdag)',
       legendLeaveDay: 'Valgt feriedag',
@@ -574,27 +590,27 @@ export const getHolidayCalculatorCopy = (
   }
 
   return {
-    ariaRegionFallback: 'बिदा योजनाकार र रातो दिन तलब क्याल्कुलेटर',
-    defaultTitle: (y) => `सन् ${y} को बिदा योजनाकार र रातो दिन तलब क्याल्कुलेटर`,
-    defaultIntro: (y, wd) =>
-      `सन् ${y} मा सोमबार–शुक्रबारबीच ${wd} दिन मात्र राता दिन पर्छन्। क्यालेन्डरमा मिति छानेर लामो छुट्टी योजना बनाउनुहोस् वा रातो दिनमा काम गर्दाको तलब–भत्ता हिसाब गर्नुहोस्।`,
+    ariaRegionFallback: 'बिदा योजना र रातो दिनको तलब क्याल्कुलेटर',
+    defaultTitle: (y) => `सन् ${y} को बिदा योजना र रातो दिनको तलब क्याल्कुलेटर`,
+    defaultIntro: () =>
+      'क्यालेन्डरमा काम गर्ने दिन छानेर लामो छुट्टीको हिसाब गर्नुहोस्, वा दोस्रो ट्याबमा गएर १ र १७ मे (न्यूनतम ५०%) तथा अन्य रातो दिनको अतिरिक्त भत्ता निकाल्नुहोस्।',
     defaultSourceNote:
       'आधार: सार्वजनिक बिदा ऐन (Lov om helligdager og helligdagsfred), १ र १७ मे ऐन तथा श्रम निरीक्षणालय (Arbeidstilsynet) को नियम।',
-    tabPlanner: 'बिदा योजनाकार',
-    tabPay: 'रातो दिन तलब/भत्ता',
-    presetsHeading: 'स्मार्ट छुट्टी प्रिसेट',
-    clearSelectionBtn: 'छनोट खाली गर्नुहोस्',
+    tabPlanner: 'बिदा योजना',
+    tabPay: 'रातो दिनको तलब/भत्ता',
+    presetsHeading: 'तयारी छुट्टी योजना',
+    clearSelectionBtn: 'छनोट हटाउनुहोस्',
     metricLeaveUsed: 'खर्च हुने वार्षिक बिदा',
-    metricTotalStreak: 'कुल लगातार छुट्टी',
-    metricRemaining: '२५ मध्ये बाँकी बिदा',
+    metricTotalStreak: 'लगातार कुल छुट्टी',
+    metricRemaining: '२५ दिनमध्ये बाँकी बिदा',
     daysUnit: 'दिन',
-    efficiencyText: (r) => `प्रति १ बिदा = ${r}× छुट्टी`,
-    streakRangeLabel: (s, e, d) => `सबैभन्दा लामो लगातार छुट्टी: ${s} – ${e} (${d} दिन)`,
+    efficiencyText: (r) => `१ दिन बिदामा ${r} दिन छुट्टी`,
+    streakRangeLabel: (range, d) => `सबैभन्दा लामो छुट्टी: ${range} (${d} दिन)`,
     emptySelectionHint:
-      'क्यालेन्डरमा कुनै कामको दिन क्लिक गर्नुहोस् वा माथिको स्मार्ट प्रिसेट छानेर लगातार छुट्टी हेर्नुहोस्।',
+      'क्यालेन्डरमा कुनै कामको दिन क्लिक गर्नुहोस् वा माथिको तयारी छुट्टी योजना छानेर लगातार छुट्टी हेर्नुहोस्।',
     legendRedDay: 'रातो दिन (Helligdag)',
     legendLeaveDay: 'छानिएको वार्षिक बिदा',
-    legendWeekend: 'सप्ताहान्त (शनि/आइत)',
+    legendWeekend: 'साप्ताहिक बिदा (शनि/आइत)',
     monthHolidaysHeading: (m) => `${m} महिनाका राता दिन`,
     noRedDaysInMonth: 'यस महिनामा नियमित आइतबारबाहेक अन्य राता दिन छैनन्।',
     collisionBadge: 'दुई राता दिन एकै मितिमा जुधेको',
