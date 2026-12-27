@@ -1,0 +1,383 @@
+---
+import type {SupportedLanguage} from '../../i18n/config'
+import {
+  getEditorialBlockCopy,
+  normalizeTimelineComparison,
+  type TimelineComparisonInput,
+} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: TimelineComparisonInput
+  language: SupportedLanguage | string
+  index?: number
+}
+
+const {node, language, index = 0} = Astro.props
+const lang = language === 'nb' ? 'nb' : 'ne'
+const data = normalizeTimelineComparison(node, lang, index)
+const copy = getEditorialBlockCopy(lang)
+const titleId = data ? `timeline-comp-title-${data.idSuffix}` : undefined
+---
+
+{
+  data && (
+    <figure class="tl-comp not-prose" aria-labelledby={titleId}>
+      <div class="tl-comp__bar" aria-hidden="true" />
+      <div class="tl-comp__inner">
+        <div class="tl-comp__header">
+          {data.kicker && <span class="tl-comp__kicker">{data.kicker}</span>}
+          <h3 class="tl-comp__title" id={titleId}>
+            {data.title}
+          </h3>
+          {data.subtitle && <p class="tl-comp__subtitle">{data.subtitle}</p>}
+        </div>
+
+        {data.timelineNodes.length > 0 && (
+          <div class="tl-comp__timeline">
+            {(data.timelineTitle || data.timelineBadge) && (
+              <div class="tl-comp__tl-head">
+                {data.timelineTitle && (
+                  <span class="tl-comp__tl-title">{data.timelineTitle}</span>
+                )}
+                {data.timelineBadge && (
+                  <span class="tl-comp__tl-pill">{data.timelineBadge}</span>
+                )}
+              </div>
+            )}
+            <ol class="tl-comp__nodes">
+              {data.timelineNodes.map((milestone) => (
+                <li class={`tl-comp__node tl-comp__node--${milestone.tone}`}>
+                  <span class="tl-comp__dot" aria-hidden="true" />
+                  <div class="tl-comp__node-body">
+                    <div class="tl-comp__time">{milestone.time}</div>
+                    <div class="tl-comp__node-title">{milestone.title}</div>
+                    {milestone.desc && (
+                      <div class="tl-comp__node-desc">{milestone.desc}</div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {(data.allowedItems.length > 0 || data.bannedItems.length > 0) && (
+          <div class="tl-comp__cols">
+            {data.allowedItems.length > 0 && (
+              <div class="tl-comp__col tl-comp__col--ok">
+                <div class="tl-comp__col-title">✓ {data.allowedTitle}</div>
+                <ul class="tl-comp__items">
+                  {data.allowedItems.map((item) => (
+                    <li class="tl-comp__item">
+                      <span class="tl-comp__badge tl-comp__badge--ok" aria-hidden="true">
+                        ✓
+                      </span>
+                      <div>
+                        <div class="tl-comp__item-title">{item.title}</div>
+                        <p class="tl-comp__item-detail">{item.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {data.bannedItems.length > 0 && (
+              <div class="tl-comp__col tl-comp__col--no">
+                <div class="tl-comp__col-title">✕ {data.bannedTitle}</div>
+                <ul class="tl-comp__items">
+                  {data.bannedItems.map((item) => (
+                    <li class="tl-comp__item">
+                      <span class="tl-comp__badge tl-comp__badge--no" aria-hidden="true">
+                        ✕
+                      </span>
+                      <div>
+                        <div class="tl-comp__item-title">{item.title}</div>
+                        <p class="tl-comp__item-detail">{item.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        {data.source && (
+          <figcaption class="tl-comp__source">
+            <strong>{copy.sourcePrefix}</strong> {data.source}
+          </figcaption>
+        )}
+      </div>
+    </figure>
+  )
+}
+
+<style>
+  .tl-comp {
+    margin: 2rem 0;
+    border: 1px solid var(--border, rgb(23 37 52 / 0.14));
+    border-radius: var(--radius-lg, 0.85rem);
+    background: #f8f5ef;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft, 0 2px 10px rgb(15 23 42 / 0.05));
+    color: #172534;
+  }
+
+  .tl-comp__bar {
+    height: 6px;
+    background: linear-gradient(90deg, #0f766e 0%, #0f766e 50%, #c62a1f 50%, #c62a1f 100%);
+  }
+
+  .tl-comp__inner {
+    padding: clamp(1.1rem, 2.8vw, 1.65rem);
+  }
+
+  .tl-comp__kicker {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(29 79 145 / 0.11);
+    color: #1d4f91;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .tl-comp__title {
+    margin: 0.5rem 0 0.25rem;
+    color: #172534;
+    font-size: clamp(1.18rem, 2.6vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .tl-comp__subtitle {
+    margin: 0;
+    color: #46586a;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .tl-comp__timeline {
+    margin-top: 1.15rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 0.75rem;
+    background: #172534;
+    color: #ffffff;
+  }
+
+  .tl-comp__tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .tl-comp__tl-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+  }
+
+  .tl-comp__tl-pill {
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid #34d399;
+    background: rgb(16 185 129 / 0.2);
+    color: #a7f3d0;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .tl-comp__nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 640px) {
+    .tl-comp__nodes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .tl-comp__nodes {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .tl-comp__node {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 640px) {
+    .tl-comp__node {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.45rem;
+    }
+  }
+
+  .tl-comp__dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    background: #94a3b8;
+  }
+
+  @media (min-width: 640px) {
+    .tl-comp__dot {
+      margin-top: 0;
+    }
+  }
+
+  .tl-comp__node--allowed .tl-comp__dot {
+    background: #10b981;
+    box-shadow: 0 0 0 4px rgb(16 185 129 / 0.26);
+  }
+
+  .tl-comp__node--peak .tl-comp__dot {
+    background: #f59e0b;
+    box-shadow: 0 0 0 4px rgb(245 158 11 / 0.26);
+  }
+
+  .tl-comp__node--cutoff .tl-comp__dot {
+    background: #ef4444;
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.28);
+  }
+
+  .tl-comp__time {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #cbd5e1;
+  }
+
+  .tl-comp__node-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  .tl-comp__node-desc {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  .tl-comp__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.15rem;
+  }
+
+  @media (min-width: 720px) {
+    .tl-comp__cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tl-comp__col {
+    background: #ffffff;
+    border: 1px solid rgb(23 37 52 / 0.11);
+    border-radius: 0.75rem;
+    padding: 1rem 1.05rem;
+  }
+
+  .tl-comp__col--ok {
+    border-top: 4px solid #0f766e;
+  }
+
+  .tl-comp__col--no {
+    border-top: 4px solid #c62a1f;
+  }
+
+  .tl-comp__col-title {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+  }
+
+  .tl-comp__col--ok .tl-comp__col-title {
+    color: #0f766e;
+  }
+
+  .tl-comp__col--no .tl-comp__col-title {
+    color: #c62a1f;
+  }
+
+  .tl-comp__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .tl-comp__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    background: #f8f5ef;
+    border-radius: 0.6rem;
+    padding: 0.68rem 0.75rem;
+  }
+
+  .tl-comp__badge {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 900;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .tl-comp__badge--ok {
+    background: rgb(15 118 110 / 0.14);
+    color: #0f766e;
+  }
+
+  .tl-comp__badge--no {
+    background: rgb(198 42 31 / 0.14);
+    color: #c62a1f;
+  }
+
+  .tl-comp__item-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #172534;
+    line-height: 1.35;
+  }
+
+  .tl-comp__item-detail {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #46586a;
+  }
+
+  .tl-comp__source {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(23 37 52 / 0.12);
+    font-size: 0.78rem;
+    color: #526375;
+  }
+</style>

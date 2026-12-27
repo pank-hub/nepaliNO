@@ -1,0 +1,14 @@
+---
+import PictogramStat from './PictogramStat.astro'
+import type {PictogramStatInput} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: PictogramStatInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<PictogramStat node={node} index={index} language="ne" />
