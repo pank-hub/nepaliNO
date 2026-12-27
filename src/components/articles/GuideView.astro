@@ -13,6 +13,16 @@ import HolidayCalculatorNe from '../../components/content/HolidayCalculatorNe.as
 import HolidayCalculatorNb from '../../components/content/HolidayCalculatorNb.astro'
 import EditorialTableNe from '../../components/content/EditorialTableNe.astro'
 import EditorialTableNb from '../../components/content/EditorialTableNb.astro'
+import PictogramStatNe from '../../components/content/PictogramStatNe.astro'
+import PictogramStatNb from '../../components/content/PictogramStatNb.astro'
+import TimelineComparisonNe from '../../components/content/TimelineComparisonNe.astro'
+import TimelineComparisonNb from '../../components/content/TimelineComparisonNb.astro'
+import CityRuleExplorerNe from '../../components/content/CityRuleExplorerNe.astro'
+import CityRuleExplorerNb from '../../components/content/CityRuleExplorerNb.astro'
+import MythFlipCardsNe from '../../components/content/MythFlipCardsNe.astro'
+import MythFlipCardsNb from '../../components/content/MythFlipCardsNb.astro'
+import InteractiveChecklistNe from '../../components/content/InteractiveChecklistNe.astro'
+import InteractiveChecklistNb from '../../components/content/InteractiveChecklistNb.astro'
 import VideoNe from '../../components/content/VideoNe.astro'
 import VideoNb from '../../components/content/VideoNb.astro'
 import type {VideoInput} from '../../components/content/Video.astro'
@@ -43,6 +53,13 @@ import type {EditorialChartInput} from '../../lib/editorialChart/types'
 import type {CoalitionCalculatorInput} from '../../lib/coalitionCalculator/normalize.ts'
 import type {HolidayCalculatorInput} from '../../lib/holidayCalculator/normalize.ts'
 import type {EditorialTableInput} from '../../lib/editorialTable/normalize.ts'
+import type {
+  CityRuleExplorerInput,
+  InteractiveChecklistInput,
+  MythFlipCardsInput,
+  PictogramStatInput,
+  TimelineComparisonInput,
+} from '../../lib/editorialBlocks/normalize.ts'
 import type {InformationBoxInput} from '../../lib/informationBox/normalize.ts'
 import type {ArticleSummaryInput} from '../../lib/articleSummary/normalize.ts'
 import type {ReadAlsoInput} from '../../lib/readAlso/normalize.ts'
@@ -125,6 +142,11 @@ export interface GuideDocument {
     | (CoalitionCalculatorInput & {_type: 'coalitionCalculator'; _key?: string})
     | (HolidayCalculatorInput & {_type: 'holidayCalculator'; _key?: string})
     | (EditorialTableInput & {_type: 'editorialTable'; _key?: string})
+    | (PictogramStatInput & {_type: 'pictogramStat'; _key?: string})
+    | (TimelineComparisonInput & {_type: 'timelineComparison'; _key?: string})
+    | (CityRuleExplorerInput & {_type: 'cityRuleExplorer'; _key?: string})
+    | (MythFlipCardsInput & {_type: 'mythFlipCards'; _key?: string})
+    | (InteractiveChecklistInput & {_type: 'interactiveChecklist'; _key?: string})
     | VideoInput
     | (InformationBoxInput & {_type: 'informationBox'; _key?: string})
     | (LocationMapBlock & {_type: 'locationMap'; _key?: string})
@@ -192,6 +214,11 @@ const portableTextComponents = {
     coalitionCalculator: language === 'ne' ? CoalitionCalculatorNe : CoalitionCalculatorNb,
     holidayCalculator: language === 'ne' ? HolidayCalculatorNe : HolidayCalculatorNb,
     editorialTable: language === 'ne' ? EditorialTableNe : EditorialTableNb,
+    pictogramStat: language === 'ne' ? PictogramStatNe : PictogramStatNb,
+    timelineComparison: language === 'ne' ? TimelineComparisonNe : TimelineComparisonNb,
+    cityRuleExplorer: language === 'ne' ? CityRuleExplorerNe : CityRuleExplorerNb,
+    mythFlipCards: language === 'ne' ? MythFlipCardsNe : MythFlipCardsNb,
+    interactiveChecklist: language === 'ne' ? InteractiveChecklistNe : InteractiveChecklistNb,
     video: language === 'ne' ? VideoNe : VideoNb,
     informationBox: language === 'ne' ? InformationBoxNe : InformationBoxNb,
     locationMap: language === 'ne' ? LocationMapNe : LocationMapNb,

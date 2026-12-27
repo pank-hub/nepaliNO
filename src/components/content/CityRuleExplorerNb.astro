@@ -1,0 +1,14 @@
+---
+import CityRuleExplorer from './CityRuleExplorer.astro'
+import type {CityRuleExplorerInput} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: CityRuleExplorerInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<CityRuleExplorer node={node} index={index} language="nb" />

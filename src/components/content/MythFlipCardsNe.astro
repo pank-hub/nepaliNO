@@ -1,0 +1,14 @@
+---
+import MythFlipCards from './MythFlipCards.astro'
+import type {MythFlipCardsInput} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: MythFlipCardsInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<MythFlipCards node={node} index={index} language="ne" />

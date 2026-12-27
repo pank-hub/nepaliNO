@@ -1,0 +1,435 @@
+---
+import type {SupportedLanguage} from '../../i18n/config'
+import {
+  formatBlockNumber,
+  getEditorialBlockCopy,
+  normalizePictogramStat,
+  type PictogramStatInput,
+} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: PictogramStatInput
+  language: SupportedLanguage | string
+  index?: number
+}
+
+const {node, language, index = 0} = Astro.props
+const lang = language === 'nb' ? 'nb' : 'ne'
+const data = normalizePictogramStat(node, index)
+const copy = getEditorialBlockCopy(lang)
+const titleId = data ? `pictogram-stat-title-${data.idSuffix}` : undefined
+---
+
+{
+  data && (
+    <figure class="pictogram-stat not-prose" aria-labelledby={titleId}>
+      <div class="pictogram-stat__bar" aria-hidden="true" />
+      <div class="pictogram-stat__inner">
+        <div class="pictogram-stat__header">
+          {data.kicker && <span class="pictogram-stat__kicker">{data.kicker}</span>}
+          <h3 class="pictogram-stat__title" id={titleId}>
+            {data.title}
+          </h3>
+          {data.subtitle && <p class="pictogram-stat__subtitle">{data.subtitle}</p>}
+        </div>
+
+        <div class="pictogram-stat__grid">
+          <div class="pictogram-stat__panel">
+            <div class="pictogram-stat__panel-head">
+              {data.unitCaption && (
+                <span class="pictogram-stat__caption">{data.unitCaption}</span>
+              )}
+              <div class="pictogram-stat__legend">
+                {data.groups.map((group) => (
+                  <span class="pictogram-stat__legend-pill">
+                    <span
+                      class="pictogram-stat__dot"
+                      style={`background-color: ${group.colorHex};`}
+                      aria-hidden="true"
+                    />
+                    <strong style={`color: ${group.colorHex};`}>
+                      {formatBlockNumber(group.count, lang)}
+                    </strong>
+                    <span>{group.label}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div class="pictogram-stat__units">
+              {data.units.map((unit) => (
+                <div class="pictogram-stat__unit">
+                  <svg
+                    viewBox="0 0 84 84"
+                    class="pictogram-stat__svg"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="40"
+                      cy="46"
+                      r="30"
+                      fill={unit.colorHex}
+                      fill-opacity="0.12"
+                      stroke={unit.colorHex}
+                      stroke-width="2.4"
+                    />
+                    {data.iconType === 'eye' && (
+                      <>
+                        <path
+                          d="M18 46 C25 34, 55 34, 62 46 C55 58, 25 58, 18 46 Z"
+                          fill="#ffffff"
+                          stroke={unit.colorHex}
+                          stroke-width="2.5"
+                        />
+                        <circle cx="40" cy="46" r="9.5" fill={unit.colorHex} />
+                        <circle cx="40" cy="46" r="4" fill="#172534" />
+                        <circle cx="43" cy="43" r="1.8" fill="#ffffff" />
+                      </>
+                    )}
+                    {data.iconType === 'home' && (
+                      <>
+                        <path
+                          d="M23 45 L40 31 L57 45 V60 H23 Z"
+                          fill="#ffffff"
+                          stroke={unit.colorHex}
+                          stroke-width="2.5"
+                          stroke-linejoin="round"
+                        />
+                        <rect x="35" y="48" width="10" height="12" fill={unit.colorHex} />
+                      </>
+                    )}
+                    {data.iconType === 'car' && (
+                      <>
+                        <path
+                          d="M22 49 L26 39 H54 L58 49 V56 H22 Z"
+                          fill="#ffffff"
+                          stroke={unit.colorHex}
+                          stroke-width="2.4"
+                          stroke-linejoin="round"
+                        />
+                        <circle cx="29" cy="56" r="4.5" fill={unit.colorHex} />
+                        <circle cx="51" cy="56" r="4.5" fill={unit.colorHex} />
+                      </>
+                    )}
+                    {data.iconType === 'shield' && (
+                      <path
+                        d="M40 28 L55 34 V46 C55 55 47 61 40 64 C33 61 25 55 25 46 V34 Z"
+                        fill="#ffffff"
+                        stroke={unit.colorHex}
+                        stroke-width="2.5"
+                        stroke-linejoin="round"
+                      />
+                    )}
+                    {data.iconType === 'person' && (
+                      <>
+                        <circle cx="40" cy="36" r="8" fill={unit.colorHex} />
+                        <path
+                          d="M26 60 C26 51 32 47 40 47 C48 47 54 51 54 60"
+                          fill={unit.colorHex}
+                        />
+                      </>
+                    )}
+                    {data.overlayBadge === 'no-glasses' && (
+                      <g transform="translate(52, 4)">
+                        <circle
+                          cx="14"
+                          cy="14"
+                          r="13"
+                          fill="#ffffff"
+                          stroke="#c62a1f"
+                          stroke-width="2.2"
+                        />
+                        <path
+                          d="M7 14h4l1.2-2h3.6l1.2 2h4"
+                          fill="none"
+                          stroke="#172534"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                        <circle
+                          cx="10.2"
+                          cy="14.5"
+                          r="2.7"
+                          fill="none"
+                          stroke="#172534"
+                          stroke-width="1.5"
+                        />
+                        <circle
+                          cx="17.8"
+                          cy="14.5"
+                          r="2.7"
+                          fill="none"
+                          stroke="#172534"
+                          stroke-width="1.5"
+                        />
+                        <line
+                          x1="6.5"
+                          y1="21.5"
+                          x2="21.5"
+                          y2="6.5"
+                          stroke="#c62a1f"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    )}
+                    {data.overlayBadge === 'alert' && (
+                      <g transform="translate(52, 4)">
+                        <circle cx="14" cy="14" r="13" fill="#c62a1f" />
+                        <text
+                          x="14"
+                          y="19"
+                          text-anchor="middle"
+                          fill="#ffffff"
+                          font-size="16"
+                          font-weight="800"
+                        >
+                          !
+                        </text>
+                      </g>
+                    )}
+                  </svg>
+                  {unit.tag && <span class="pictogram-stat__tag">{unit.tag}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="pictogram-stat__side">
+            <div class="pictogram-stat__highlight">
+              <div class="pictogram-stat__big">{data.highlightValue}</div>
+              <div class="pictogram-stat__hl-title">{data.highlightTitle}</div>
+              {data.highlightNote && (
+                <p class="pictogram-stat__hl-note">{data.highlightNote}</p>
+              )}
+            </div>
+
+            {data.callouts.length > 0 && (
+              <div class="pictogram-stat__callouts">
+                {data.callouts.map((callout) => (
+                  <div class="pictogram-stat__callout">
+                    <div class="pictogram-stat__callout-val">{callout.value}</div>
+                    <div class="pictogram-stat__callout-lbl">{callout.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {data.source && (
+          <figcaption class="pictogram-stat__source">
+            <strong>{copy.sourcePrefix}</strong> {data.source}
+          </figcaption>
+        )}
+      </div>
+    </figure>
+  )
+}
+
+<style>
+  .pictogram-stat {
+    margin: 2rem 0;
+    border: 1px solid var(--border, rgb(23 37 52 / 0.14));
+    border-radius: var(--radius-lg, 0.85rem);
+    background: #f8f5ef;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft, 0 2px 10px rgb(15 23 42 / 0.05));
+    color: #172534;
+  }
+
+  .pictogram-stat__bar {
+    height: 6px;
+    background: linear-gradient(90deg, #172534 0%, #172534 30%, #c62a1f 30%, #c62a1f 100%);
+  }
+
+  .pictogram-stat__inner {
+    padding: clamp(1.1rem, 2.8vw, 1.65rem);
+  }
+
+  .pictogram-stat__kicker {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(198 42 31 / 0.11);
+    color: #c62a1f;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .pictogram-stat__title {
+    margin: 0.5rem 0 0.25rem;
+    color: #172534;
+    font-size: clamp(1.18rem, 2.6vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .pictogram-stat__subtitle {
+    margin: 0;
+    color: #46586a;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .pictogram-stat__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    margin-top: 1.2rem;
+  }
+
+  @media (min-width: 780px) {
+    .pictogram-stat__grid {
+      grid-template-columns: 1.55fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .pictogram-stat__panel {
+    background: #ffffff;
+    border: 1px solid rgb(23 37 52 / 0.11);
+    border-radius: 0.75rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .pictogram-stat__panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .pictogram-stat__caption {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #172534;
+  }
+
+  .pictogram-stat__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pictogram-stat__legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #f8f5ef;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: #3d4f61;
+    font-weight: 600;
+  }
+
+  .pictogram-stat__dot {
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+  }
+
+  .pictogram-stat__units {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.7rem 0.45rem;
+    justify-items: center;
+  }
+
+  .pictogram-stat__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pictogram-stat__svg {
+    width: clamp(3rem, 7vw, 4.4rem);
+    height: clamp(3rem, 7vw, 4.4rem);
+  }
+
+  .pictogram-stat__tag {
+    margin-top: 0.25rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #172534;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .pictogram-stat__side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pictogram-stat__highlight {
+    background: #172534;
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1.15rem 1.2rem;
+  }
+
+  .pictogram-stat__big {
+    font-size: clamp(2.1rem, 5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: #ff8b80;
+  }
+
+  .pictogram-stat__hl-title {
+    margin-top: 0.45rem;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #ffffff;
+  }
+
+  .pictogram-stat__hl-note {
+    margin: 0.4rem 0 0;
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .pictogram-stat__callouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .pictogram-stat__callout {
+    background: #ffffff;
+    border: 1px solid rgb(23 37 52 / 0.11);
+    border-left: 4px solid #1d4f91;
+    border-radius: 0.65rem;
+    padding: 0.75rem 0.85rem;
+  }
+
+  .pictogram-stat__callout-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #172534;
+    line-height: 1.15;
+  }
+
+  .pictogram-stat__callout-lbl {
+    margin-top: 0.25rem;
+    font-size: 0.76rem;
+    line-height: 1.38;
+    color: #46586a;
+  }
+
+  .pictogram-stat__source {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(23 37 52 / 0.12);
+    font-size: 0.78rem;
+    color: #526375;
+  }
+</style>

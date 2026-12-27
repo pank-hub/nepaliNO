@@ -1,5 +1,6 @@
 import {aiTransparencyPage} from './aiTransparencyPage'
 import {articleSummary} from './articleSummary'
+import {cityRuleExplorer, cityRuleExplorerItem} from './cityRuleExplorer'
 import {coalitionCalculator, coalitionCalculatorParty} from './coalitionCalculator'
 import {holidayCalculator} from './holidayCalculator'
 import {directoryListing} from './directoryListing'
@@ -9,6 +10,7 @@ import {expandableSection} from './expandableSection'
 import {forumCompanionAutomation} from './forumCompanionAutomation'
 import {forumTopicReference} from './forumTopicReference'
 import {informationBox} from './informationBox'
+import {interactiveChecklist, interactiveChecklistItem} from './interactiveChecklist'
 import {
   locationMap,
   mapEditorialPath,
@@ -18,12 +20,23 @@ import {
   mapPresentation,
   mapRoute,
 } from './mapLocation'
+import {mythFlipCardItem, mythFlipCards} from './mythFlipCards'
 import {communityEvent} from './communityEvent'
 import {newsArticle} from './newsArticle'
 import {norwegianTerm} from './norwegianTerm'
+import {
+  pictogramStat,
+  pictogramStatCallout,
+  pictogramStatGroup,
+} from './pictogramStat'
 import {publicInformationGuide} from './publicInformationGuide'
 import {publicInformationTopic} from './publicInformationTopic'
 import {readAlso} from './readAlso'
+import {
+  comparisonSpecItem,
+  timelineComparison,
+  timelineMilestoneNode,
+} from './timelineComparison'
 import {trustPage} from './trustPage'
 import {video} from './video'
 import {
@@ -45,6 +58,18 @@ export const schemaTypes = [
   holidayCalculator,
   editorialChart,
   editorialTable,
+  pictogramStatGroup,
+  pictogramStatCallout,
+  pictogramStat,
+  timelineMilestoneNode,
+  comparisonSpecItem,
+  timelineComparison,
+  cityRuleExplorerItem,
+  cityRuleExplorer,
+  mythFlipCardItem,
+  mythFlipCards,
+  interactiveChecklistItem,
+  interactiveChecklist,
   video,
   expandableSection,
   informationBox,
