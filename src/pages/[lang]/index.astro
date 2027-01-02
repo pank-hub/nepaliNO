@@ -79,6 +79,7 @@ const showInformation = isSectionEnabled(language, 'information')
 const showEvents = isSectionEnabled(language, 'events')
 const showDirectory = isSectionEnabled(language, 'directory')
 const showForum = forumPilot.enabled && isSectionEnabled(language, 'forum')
+const showFlights = isSectionEnabled(language, 'flights')
 
 const [
   topics,
@@ -129,6 +130,18 @@ const homepageEvents = expandUpcomingOccurrences(fetchedHomepageEvents, now)
     <ContentSearch slot="search" language={language} />
   </HomeIntroduction>
   <div class="container homepage">
+    {showFlights && (
+      <a class="homepage-flight-strip" href={`/${language}/flights/`}>
+        <span class="homepage-flight-strip__live">
+          <span class="homepage-flight-strip__dot" aria-hidden="true"></span>
+          लाइभ उडान स्थिति
+        </span>
+        <span class="homepage-flight-strip__text">
+          ओस्लो ⇄ काठमाडौँ (दोहा, दुबई, इस्तानबुल, बैंकक) — दुवै खण्डको लाइभ तालिका र ढिलाइ जाँच्नुस्
+        </span>
+        <span class="homepage-flight-strip__cta" aria-hidden="true">हेर्नुस् →</span>
+      </a>
+    )}
     <HomeLatestUpdates
       language={language}
       importantNow={importantNow}
@@ -172,6 +185,62 @@ const homepageEvents = expandUpcomingOccurrences(fetchedHomepageEvents, now)
   .homepage > :not(.homepage__community):not(:first-child):not(:where(.home-forum)) {
     padding-block-start: 1.5rem;
     border-block-start: 1px solid var(--border);
+  }
+
+  .homepage-flight-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.8rem 1.05rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    text-decoration: none;
+  }
+
+  .homepage-flight-strip:hover {
+    border-color: var(--brand);
+    background: var(--surface);
+  }
+
+  .homepage-flight-strip__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.2rem 0.62rem;
+    border-radius: 999px;
+    background: #ecfdf3;
+    border: 1px solid #abefc6;
+    color: #027a48;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .homepage-flight-strip__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: #12b76a;
+  }
+
+  .homepage-flight-strip__text {
+    flex: 1;
+    min-width: 15rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--civic-deep);
+  }
+
+  .homepage-flight-strip__cta {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--brand);
+    white-space: nowrap;
   }
 
   .homepage__community {

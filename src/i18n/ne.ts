@@ -113,6 +113,7 @@ export const ne = {
     forum: "फोरम",
     classifieds: "विज्ञापन",
     businesses: "डाइरेक्टरी",
+    flights: "उडान स्थिति",
     stats: "तथ्याङ्क",
     community: "समुदाय",
     about: "हाम्रो बारेमा",

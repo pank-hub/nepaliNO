@@ -114,6 +114,7 @@ export const nb = {
     forum: "Forum",
     classifieds: "Torget",
     businesses: "Katalog",
+    flights: "Flystatus",
     stats: "Statistikk",
     community: "Fellesskap",
     about: "Om oss",

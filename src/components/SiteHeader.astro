@@ -39,6 +39,9 @@ const navigationItems = [
   ...(isSectionEnabled(language, 'directory')
     ? [{label: labels.navigation.businesses, href: `/${language}/directory/`}]
     : []),
+  ...(isSectionEnabled(language, 'flights')
+    ? [{label: labels.navigation.flights, href: `/${language}/flights/`}]
+    : []),
   ...(isSectionEnabled(language, 'stats')
     ? [{label: labels.navigation.stats, href: `/${language}/stats/`}]
     : []),

@@ -82,3 +82,24 @@ export interface AvinorFlightsResponse {
     url: string
   }
 }
+
+export type AeroDataBoxProvider = 'rapidapi' | 'apimarket'
+
+export interface KtmFlightsResponse {
+  ok: true
+  configured: boolean
+  airport: 'KTM'
+  airportLabel: string
+  timezone: 'Asia/Kathmandu'
+  fetchedAt: string
+  selectedDate: string
+  availableDates: string[]
+  minDate: string
+  maxDate: string
+  outOfRange: boolean
+  flights: AvinorFlightItem[]
+  attribution: {
+    text: string
+    url: string
+  }
+}
