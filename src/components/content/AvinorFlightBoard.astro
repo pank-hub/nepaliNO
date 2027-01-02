@@ -1,0 +1,1124 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import {
+  AVINOR_ATTRIBUTION,
+  formatOsloDate,
+  getFlightBoardCopy,
+  KATHMANDU_SECOND_LEG_LINKS,
+  NEPAL_TRANSIT_AIRPORTS,
+  NORWEGIAN_AIRPORTS,
+  normalizeAvinorFlightBoardBlock,
+} from '../../lib/flights/avinor.ts'
+import type {AvinorFlightBoardInput, FlightLanguage} from '../../lib/flights/types.ts'
+
+interface Props {
+  node: AvinorFlightBoardInput
+  language: FlightLanguage
+  index?: number
+}
+
+const {node, language, index = 0} = Astro.props
+const block = normalizeAvinorFlightBoardBlock(stegaClean(node))
+const copy = getFlightBoardCopy(language)
+const todayOslo = formatOsloDate(new Date())
+const initialDate = block.defaultDate || todayOslo
+const titleId = `avinor-board-title-${node._key || index}`
+const headingText = block.title || copy.defaultTitle
+const subtitleText = block.subtitle ?? copy.defaultSubtitle
+
+const initialDestinations =
+  block.preset === 'nepal-transit'
+    ? [...NEPAL_TRANSIT_AIRPORTS]
+    : block.preset === 'custom'
+      ? block.customDestinations
+      : []
+
+const clientPayload = JSON.stringify({
+  language,
+  defaultAirport: block.defaultAirport,
+  preset: block.preset,
+  customDestinations: block.customDestinations,
+  nepalTransitAirports: [...NEPAL_TRANSIT_AIRPORTS],
+  initialDestinations,
+  defaultDirection: block.defaultDirection,
+  initialDate,
+  todayOslo,
+  showDatePicker: block.showDatePicker,
+  showAirportSwitcher: block.showAirportSwitcher,
+  copy,
+}).replace(/</g, '\\u003c')
+---
+
+<figure
+  class="avinor-board"
+  aria-labelledby={titleId}
+  data-avinor-board
+>
+  <script is:inline type="application/json" data-avinor-payload set:html={clientPayload} />
+
+  <header class="avinor-board__header">
+    <div class="avinor-board__header-main">
+      <p class="avinor-board__title" id={titleId}>{headingText}</p>
+      {subtitleText && <p class="avinor-board__subtitle">{subtitleText}</p>}
+    </div>
+    <div class="avinor-board__header-actions">
+      <span class="avinor-board__live-pill">
+        <span class="avinor-board__live-dot" aria-hidden="true"></span>
+        {copy.liveBadge}
+      </span>
+      <button type="button" class="avinor-board__refresh" data-avinor-refresh>
+        {copy.refresh}
+      </button>
+    </div>
+  </header>
+
+  {block.showDatePicker && (
+    <div class="avinor-board__datebar" role="group" aria-label={copy.dateLabel}>
+      <div class="avinor-board__date-pills" data-avinor-date-pills>
+        <button type="button" class="avinor-board__pill is-active" data-date={initialDate}>
+          {copy.today}
+        </button>
+      </div>
+      <label class="avinor-board__date-picker">
+        <span class="avinor-board__date-picker-label">{copy.dateLabel}</span>
+        <input
+          type="date"
+          value={initialDate}
+          data-avinor-date-input
+          aria-label={copy.dateLabel}
+        />
+      </label>
+    </div>
+  )}
+
+  <div class="avinor-board__controls">
+    {block.showAirportSwitcher && (
+      <label class="avinor-board__select-wrap">
+        <span class="sr-only">{copy.airportLabel}</span>
+        <select data-avinor-airport aria-label={copy.airportLabel}>
+          {NORWEGIAN_AIRPORTS.map((ap) => (
+            <option value={ap.code} selected={ap.code === block.defaultAirport}>
+              {language === 'ne' ? ap.labelNe : ap.labelNb}
+            </option>
+          ))}
+        </select>
+      </label>
+    )}
+
+    <div class="avinor-board__dir-group" role="group" aria-label={copy.colRoute}>
+      <button
+        type="button"
+        class={`avinor-board__seg ${block.defaultDirection === 'all' ? 'is-active' : ''}`}
+        data-avinor-dir="all"
+      >
+        {copy.dirAll}
+      </button>
+      <button
+        type="button"
+        class={`avinor-board__seg ${block.defaultDirection === 'A' ? 'is-active' : ''}`}
+        data-avinor-dir="A"
+      >
+        {copy.dirArrivals}
+      </button>
+      <button
+        type="button"
+        class={`avinor-board__seg ${block.defaultDirection === 'D' ? 'is-active' : ''}`}
+        data-avinor-dir="D"
+      >
+        {copy.dirDepartures}
+      </button>
+    </div>
+
+    <div class="avinor-board__search-wrap">
+      <input
+        type="search"
+        class="avinor-board__search"
+        placeholder={copy.searchPlaceholder}
+        aria-label={copy.searchPlaceholder}
+        data-avinor-search
+      />
+    </div>
+  </div>
+
+  <div class="avinor-board__hub-chips" role="group" aria-label={copy.colRoute} data-avinor-hubs>
+    <button
+      type="button"
+      class={`avinor-board__chip ${block.preset === 'nepal-transit' ? 'is-active' : ''}`}
+      data-avinor-hub="nepal-transit"
+    >
+      {copy.filterNepalTransit}
+    </button>
+    <button type="button" class="avinor-board__chip" data-avinor-hub="DOH">
+      {copy.filterDoha}
+    </button>
+    <button type="button" class="avinor-board__chip" data-avinor-hub="DXB,DWC">
+      {copy.filterDubai}
+    </button>
+    <button type="button" class="avinor-board__chip" data-avinor-hub="IST,SAW">
+      {copy.filterIstanbul}
+    </button>
+    <button
+      type="button"
+      class={`avinor-board__chip ${block.preset === 'all' ? 'is-active' : ''}`}
+      data-avinor-hub="all"
+    >
+      {copy.filterAll}
+    </button>
+  </div>
+
+  <div class="avinor-board__summary" data-avinor-summary aria-live="polite"></div>
+
+  <div class="avinor-board__body" data-avinor-body>
+    <p class="avinor-board__status-msg">{copy.loading}</p>
+  </div>
+
+  {block.showKathmanduLinks && (
+    <div class="avinor-board__ktm">
+      <p class="avinor-board__ktm-title">{copy.ktmTitle}</p>
+      <div class="avinor-board__ktm-links">
+        {KATHMANDU_SECOND_LEG_LINKS.map((item) => (
+          <a href={item.url} target="_blank" rel="noopener noreferrer">
+            {language === 'ne' ? item.labelNe : item.labelNb}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <footer class="avinor-board__footer">
+    {block.note && <p class="avinor-board__note">{block.note}</p>}
+    <div class="avinor-board__meta">
+      <p class="avinor-board__source">
+        <a href={AVINOR_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">
+          {AVINOR_ATTRIBUTION.text}
+        </a>
+        {' · '}
+        <a href={AVINOR_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">
+          www.avinor.no
+        </a>
+      </p>
+      <p class="avinor-board__updated" data-avinor-updated></p>
+    </div>
+  </footer>
+</figure>
+
+<script>
+  const NE_MONTHS = ['जन', 'फेब्रु', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अग', 'सेप्टे', 'अक्टो', 'नोभे', 'डिसे']
+  const NB_MONTHS = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des']
+  const NE_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९']
+
+  function toLocalDigits(str: string, lang: string): string {
+    if (lang !== 'ne') return str
+    return str.replace(/\d/g, (d) => NE_DIGITS[Number(d)] ?? d)
+  }
+
+  function addDaysIso(iso: string, delta: number): string {
+    const [y, m, d] = iso.split('-').map(Number)
+    const dt = new Date(Date.UTC(y, m - 1, d + delta))
+    return dt.toISOString().slice(0, 10)
+  }
+
+  function formatPillLabel(
+    iso: string,
+    todayIso: string,
+    lang: string,
+    copy: Record<string, string>,
+  ): string {
+    const [, m, d] = iso.split('-').map(Number)
+    const monthName = (lang === 'ne' ? NE_MONTHS : NB_MONTHS)[m - 1] || ''
+    const shortDate =
+      lang === 'ne'
+        ? `${toLocalDigits(String(d), 'ne')} ${monthName}`
+        : `${d}. ${monthName}`
+    if (iso === todayIso) return `${copy.today} (${shortDate})`
+    if (iso === addDaysIso(todayIso, 1)) return `${copy.tomorrow} (${shortDate})`
+    if (iso === addDaysIso(todayIso, -1)) return `${copy.yesterday} (${shortDate})`
+    return shortDate
+  }
+
+  function getStatusInfo(
+    fl: {
+      statusCode: string
+      statusTimeLocal?: string
+      delayed?: boolean
+    },
+    lang: string,
+    copy: Record<string, string>,
+  ): {text: string; tone: 'cancelled' | 'delayed' | 'arrived' | 'departed' | 'scheduled'} {
+    const t = fl.statusTimeLocal ? toLocalDigits(fl.statusTimeLocal, lang) : ''
+    if (fl.statusCode === 'C') {
+      return {text: copy.statusCancelled, tone: 'cancelled'}
+    }
+    if (fl.delayed && fl.statusCode !== 'A' && fl.statusCode !== 'D') {
+      return {
+        text: t ? `${copy.statusDelayed} ${t}` : copy.statusDelayed,
+        tone: 'delayed',
+      }
+    }
+    if (fl.statusCode === 'A') {
+      return {
+        text: t ? `${copy.statusArrived} ${t}` : copy.statusArrived,
+        tone: 'arrived',
+      }
+    }
+    if (fl.statusCode === 'D') {
+      return {
+        text: t ? `${copy.statusDeparted} ${t}` : copy.statusDeparted,
+        tone: 'departed',
+      }
+    }
+    if (fl.statusCode === 'E' && t) {
+      return {
+        text: fl.delayed ? `${copy.statusDelayed} ${t}` : `${copy.statusNewTime} ${t}`,
+        tone: fl.delayed ? 'delayed' : 'scheduled',
+      }
+    }
+    if (fl.statusCode === 'N') {
+      return {text: copy.statusNewInfo, tone: 'delayed'}
+    }
+    return {text: copy.statusScheduled, tone: 'scheduled'}
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-avinor-board]').forEach((root) => {
+    if (root.dataset.avinorBound === 'true') return
+    root.dataset.avinorBound = 'true'
+
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-avinor-payload]')
+    if (!payloadEl?.textContent) return
+
+    let cfg: {
+      language: 'ne' | 'nb'
+      defaultAirport: string
+      preset: 'nepal-transit' | 'all' | 'custom'
+      customDestinations: string[]
+      nepalTransitAirports: string[]
+      defaultDirection: 'all' | 'A' | 'D'
+      initialDate: string
+      todayOslo: string
+      copy: Record<string, string>
+    }
+    try {
+      cfg = JSON.parse(payloadEl.textContent)
+    } catch {
+      return
+    }
+
+    const bodyEl = root.querySelector<HTMLElement>('[data-avinor-body]')
+    const summaryEl = root.querySelector<HTMLElement>('[data-avinor-summary]')
+    const updatedEl = root.querySelector<HTMLElement>('[data-avinor-updated]')
+    const datePillsEl = root.querySelector<HTMLElement>('[data-avinor-date-pills]')
+    const dateInputEl = root.querySelector<HTMLInputElement>('[data-avinor-date-input]')
+    const airportEl = root.querySelector<HTMLSelectElement>('[data-avinor-airport]')
+    const searchEl = root.querySelector<HTMLInputElement>('[data-avinor-search]')
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-avinor-refresh]')
+    const dirBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-avinor-dir]'))
+    const hubBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-avinor-hub]'))
+
+    const state = {
+      airport: cfg.defaultAirport,
+      date: cfg.initialDate,
+      direction: cfg.defaultDirection,
+      hub: cfg.preset === 'all' ? 'all' : cfg.preset === 'custom' ? 'custom' : 'nepal-transit',
+      query: '',
+      availableDates: [] as string[],
+      allFlightsForDate: [] as Array<{
+        uniqueId: string
+        airline: string
+        airlineName: string
+        flightId: string
+        arrDep: 'A' | 'D'
+        airport: string
+        airportName: string
+        scheduleDate: string
+        scheduleTimeLocal: string
+        statusCode: string
+        statusTimeLocal?: string
+        delayed: boolean
+        gate?: string
+        belt?: string
+      }>,
+      outOfRange: false,
+      lastUpdate: '',
+      loading: false,
+    }
+
+    function getActiveDestinationSet(): Set<string> | null {
+      if (state.query.trim().length > 0) return null // Search across all flights for selected date
+      if (state.hub === 'all') return null
+      if (state.hub === 'nepal-transit') return new Set(cfg.nepalTransitAirports)
+      if (state.hub === 'custom') return new Set(cfg.customDestinations)
+      return new Set(
+        state.hub
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
+      )
+    }
+
+    function renderDatePills() {
+      if (!datePillsEl) return
+      const dates = state.availableDates.length ? state.availableDates : [state.date]
+      const fragment = document.createDocumentFragment()
+      for (const iso of dates.slice(0, 8)) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = `avinor-board__pill ${iso === state.date ? 'is-active' : ''}`
+        btn.dataset.date = iso
+        btn.textContent = formatPillLabel(iso, cfg.todayOslo, cfg.language, cfg.copy)
+        btn.addEventListener('click', () => {
+          if (state.date === iso) return
+          state.date = iso
+          if (dateInputEl) dateInputEl.value = iso
+          void loadFlights()
+        })
+        fragment.appendChild(btn)
+      }
+      datePillsEl.replaceChildren(fragment)
+    }
+
+    function renderFlights() {
+      if (!bodyEl || !summaryEl) return
+
+      if (state.loading) {
+        const p = document.createElement('p')
+        p.className = 'avinor-board__status-msg'
+        p.textContent = cfg.copy.loading
+        bodyEl.replaceChildren(p)
+        summaryEl.textContent = ''
+        return
+      }
+
+      if (state.outOfRange) {
+        const p = document.createElement('p')
+        p.className = 'avinor-board__status-msg avinor-board__status-msg--warn'
+        p.textContent = cfg.copy.outOfRange
+        bodyEl.replaceChildren(p)
+        summaryEl.textContent = ''
+        return
+      }
+
+      const destSet = getActiveDestinationSet()
+      const q = state.query.trim().toLowerCase()
+      const visible = state.allFlightsForDate.filter((fl) => {
+        if (state.direction !== 'all' && fl.arrDep !== state.direction) return false
+        if (destSet && destSet.size > 0 && !destSet.has(fl.airport)) return false
+        if (q) {
+          const hay = `${fl.flightId} ${fl.airline} ${fl.airlineName} ${fl.airport} ${fl.airportName} ${fl.gate || ''}`.toLowerCase()
+          if (!hay.includes(q)) return false
+        }
+        return true
+      })
+
+      const delayedCount = visible.filter((f) => f.delayed && f.statusCode !== 'C').length
+      const cancelledCount = visible.filter((f) => f.statusCode === 'C').length
+
+      const summaryFrag = document.createDocumentFragment()
+      const totalSpan = document.createElement('span')
+      totalSpan.className = 'avinor-board__stat'
+      totalSpan.textContent = `${toLocalDigits(String(visible.length), cfg.language)} ${cfg.copy.totalCount}`
+      summaryFrag.appendChild(totalSpan)
+
+      if (delayedCount > 0) {
+        const dSpan = document.createElement('span')
+        dSpan.className = 'avinor-board__stat avinor-board__stat--delayed'
+        dSpan.textContent = `${toLocalDigits(String(delayedCount), cfg.language)} ${cfg.copy.delayedCount}`
+        summaryFrag.appendChild(dSpan)
+      }
+      if (cancelledCount > 0) {
+        const cSpan = document.createElement('span')
+        cSpan.className = 'avinor-board__stat avinor-board__stat--cancelled'
+        cSpan.textContent = `${toLocalDigits(String(cancelledCount), cfg.language)} ${cfg.copy.cancelledCount}`
+        summaryFrag.appendChild(cSpan)
+      }
+      summaryEl.replaceChildren(summaryFrag)
+
+      if (!visible.length) {
+        const p = document.createElement('p')
+        p.className = 'avinor-board__status-msg'
+        p.textContent = cfg.copy.empty
+        bodyEl.replaceChildren(p)
+        return
+      }
+
+      const wrap = document.createElement('div')
+      wrap.className = 'avinor-board__table-wrap'
+      const table = document.createElement('table')
+      table.className = 'avinor-board__table'
+
+      const thead = document.createElement('thead')
+      const htr = document.createElement('tr')
+      for (const label of [
+        cfg.copy.colTime,
+        cfg.copy.colFlight,
+        cfg.copy.colRoute,
+        cfg.copy.colStatus,
+        cfg.copy.colGate,
+      ]) {
+        const th = document.createElement('th')
+        th.scope = 'col'
+        th.textContent = label
+        htr.appendChild(th)
+      }
+      thead.appendChild(htr)
+      table.appendChild(thead)
+
+      const tbody = document.createElement('tbody')
+      for (const fl of visible.slice(0, 120)) {
+        const tr = document.createElement('tr')
+        const statusInfo = getStatusInfo(fl, cfg.language, cfg.copy)
+        if (statusInfo.tone === 'cancelled') tr.className = 'is-cancelled'
+        else if (statusInfo.tone === 'delayed') tr.className = 'is-delayed'
+
+        // Time cell
+        const tdTime = document.createElement('td')
+        tdTime.className = 'avinor-board__time-cell'
+        const schedSpan = document.createElement('span')
+        const hasDistinctNewTime =
+          Boolean(fl.statusTimeLocal) &&
+          fl.statusTimeLocal !== fl.scheduleTimeLocal &&
+          (fl.delayed || fl.statusCode === 'E')
+        schedSpan.className = hasDistinctNewTime
+          ? 'avinor-board__time-old'
+          : 'avinor-board__time-main'
+        schedSpan.textContent = toLocalDigits(fl.scheduleTimeLocal, cfg.language)
+        tdTime.appendChild(schedSpan)
+        if (hasDistinctNewTime && fl.statusTimeLocal) {
+          const newSpan = document.createElement('span')
+          newSpan.className = 'avinor-board__time-new'
+          newSpan.textContent = toLocalDigits(fl.statusTimeLocal, cfg.language)
+          tdTime.appendChild(newSpan)
+        }
+        tr.appendChild(tdTime)
+
+        // Flight cell
+        const tdFlight = document.createElement('td')
+        const fCode = document.createElement('strong')
+        fCode.className = 'avinor-board__flight-id'
+        fCode.textContent = fl.flightId
+        const fAir = document.createElement('span')
+        fAir.className = 'avinor-board__airline'
+        fAir.textContent = fl.airlineName
+        tdFlight.appendChild(fCode)
+        tdFlight.appendChild(fAir)
+        tr.appendChild(tdFlight)
+
+        // Route + Direction cell
+        const tdRoute = document.createElement('td')
+        const dirTag = document.createElement('span')
+        dirTag.className = `avinor-board__dir-tag ${fl.arrDep === 'A' ? 'is-arr' : 'is-dep'}`
+        dirTag.textContent = fl.arrDep === 'A' ? cfg.copy.arrBadge : cfg.copy.depBadge
+        const apText = document.createElement('span')
+        apText.className = 'avinor-board__route-name'
+        apText.textContent =
+          fl.airportName !== fl.airport ? `${fl.airportName} (${fl.airport})` : fl.airport
+        tdRoute.appendChild(dirTag)
+        tdRoute.appendChild(apText)
+        tr.appendChild(tdRoute)
+
+        // Status cell
+        const tdStatus = document.createElement('td')
+        const badge = document.createElement('span')
+        badge.className = `avinor-board__status avinor-board__status--${statusInfo.tone}`
+        badge.textContent = statusInfo.text
+        tdStatus.appendChild(badge)
+        tr.appendChild(tdStatus)
+
+        // Gate / Belt cell
+        const tdGate = document.createElement('td')
+        tdGate.className = 'avinor-board__gate-cell'
+        if (fl.arrDep === 'D' && fl.gate) {
+          tdGate.textContent = `${cfg.copy.gateLabel} ${fl.gate}`
+        } else if (fl.arrDep === 'A' && fl.belt) {
+          tdGate.textContent = `${cfg.copy.beltLabel} ${fl.belt}`
+        } else {
+          tdGate.textContent = '—'
+        }
+        tr.appendChild(tdGate)
+
+        tbody.appendChild(tr)
+      }
+      table.appendChild(tbody)
+      wrap.appendChild(table)
+      bodyEl.replaceChildren(wrap)
+    }
+
+    async function loadFlights() {
+      state.loading = true
+      renderFlights()
+
+      const params = new URLSearchParams({
+        airport: state.airport,
+        date: state.date,
+        lang: cfg.language,
+      })
+
+      try {
+        const res = await fetch(`/api/flights?${params.toString()}`)
+        if (!res.ok) throw new Error('HTTP error')
+        const data = await res.json()
+        if (!data?.ok) throw new Error('Bad payload')
+
+        state.availableDates = Array.isArray(data.availableDates) ? data.availableDates : []
+        state.allFlightsForDate = Array.isArray(data.flights) ? data.flights : []
+        state.outOfRange = Boolean(data.outOfRange)
+        state.lastUpdate = data.lastUpdate || data.fetchedAt || ''
+        if (data.selectedDate) state.date = data.selectedDate
+
+        if (dateInputEl) {
+          if (data.minDate) dateInputEl.min = data.minDate
+          if (data.maxDate) dateInputEl.max = data.maxDate
+          dateInputEl.value = state.date
+        }
+
+        if (updatedEl && state.lastUpdate) {
+          const dt = new Date(state.lastUpdate)
+          if (!Number.isNaN(dt.getTime())) {
+            const hhmm = dt.toLocaleTimeString('nb-NO', {
+              timeZone: 'Europe/Oslo',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })
+            updatedEl.textContent = `${cfg.copy.updatedAt}: ${toLocalDigits(hhmm, cfg.language)} (Oslo)`
+          }
+        }
+
+        state.loading = false
+        renderDatePills()
+        renderFlights()
+      } catch {
+        state.loading = false
+        if (bodyEl) {
+          const p = document.createElement('p')
+          p.className = 'avinor-board__status-msg avinor-board__status-msg--err'
+          p.textContent = cfg.copy.error
+          bodyEl.replaceChildren(p)
+        }
+      }
+    }
+
+    dateInputEl?.addEventListener('change', () => {
+      if (!dateInputEl.value) return
+      state.date = dateInputEl.value
+      void loadFlights()
+    })
+
+    airportEl?.addEventListener('change', () => {
+      state.airport = airportEl.value
+      void loadFlights()
+    })
+
+    refreshBtn?.addEventListener('click', () => {
+      void loadFlights()
+    })
+
+    for (const btn of dirBtns) {
+      btn.addEventListener('click', () => {
+        const next = (btn.dataset.avinorDir || 'all') as 'all' | 'A' | 'D'
+        state.direction = next
+        dirBtns.forEach((b) => b.classList.toggle('is-active', b === btn))
+        renderFlights()
+      })
+    }
+
+    for (const btn of hubBtns) {
+      btn.addEventListener('click', () => {
+        state.hub = btn.dataset.avinorHub || 'all'
+        hubBtns.forEach((b) => b.classList.toggle('is-active', b === btn))
+        renderFlights()
+      })
+    }
+
+    searchEl?.addEventListener('input', () => {
+      state.query = searchEl.value
+      renderFlights()
+    })
+
+    void loadFlights()
+  })
+</script>
+
+<style>
+  .avinor-board {
+    margin-block: 1.85rem;
+    padding: 1.2rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    font-family: inherit;
+  }
+
+  .avinor-board__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    margin-block-end: 1rem;
+  }
+
+  .avinor-board__title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--civic-deep);
+  }
+
+  .avinor-board__subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .avinor-board__header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .avinor-board__live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    background: #ecfdf3;
+    color: #027a48;
+    border: 1px solid #abefc6;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .avinor-board__live-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: #12b76a;
+  }
+
+  .avinor-board__refresh {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .avinor-board__refresh:hover {
+    border-color: var(--civic);
+    background: var(--surface);
+  }
+
+  .avinor-board__datebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    margin-block-end: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+
+  .avinor-board__date-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .avinor-board :global(.avinor-board__pill) {
+    padding: 0.32rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .avinor-board :global(.avinor-board__pill.is-active) {
+    background: var(--civic-deep);
+    border-color: var(--civic-deep);
+    color: #ffffff;
+  }
+
+  .avinor-board__date-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--civic-deep);
+    white-space: nowrap;
+  }
+
+  .avinor-board__date-picker input[type='date'] {
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font: inherit;
+    font-size: 0.84rem;
+  }
+
+  .avinor-board__controls {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.6rem;
+    align-items: center;
+    margin-block-end: 0.7rem;
+  }
+
+  .avinor-board__select-wrap select,
+  .avinor-board__search {
+    width: 100%;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+  }
+
+  .avinor-board__dir-group {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface-muted);
+  }
+
+  .avinor-board__seg {
+    padding: 0.42rem 0.72rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .avinor-board__seg.is-active {
+    background: var(--civic-deep);
+    color: #ffffff;
+  }
+
+  .avinor-board__hub-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .avinor-board__chip {
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .avinor-board__chip.is-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+
+  .avinor-board__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-end: 0.65rem;
+  }
+
+  .avinor-board :global(.avinor-board__stat) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--civic-deep);
+  }
+
+  .avinor-board :global(.avinor-board__stat--delayed) {
+    background: #fffaeb;
+    border-color: #fedf89;
+    color: #b54708;
+  }
+
+  .avinor-board :global(.avinor-board__stat--cancelled) {
+    background: #fef3f2;
+    border-color: #fecdca;
+    color: #b42318;
+  }
+
+  .avinor-board :global(.avinor-board__table-wrap) {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .avinor-board :global(.avinor-board__table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .avinor-board :global(.avinor-board__table th),
+  .avinor-board :global(.avinor-board__table td) {
+    padding: 0.62rem 0.72rem;
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .avinor-board :global(.avinor-board__table thead th) {
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .avinor-board :global(.avinor-board__table tbody tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .avinor-board :global(.avinor-board__table tbody tr.is-delayed) {
+    background: #fffcf5;
+  }
+
+  .avinor-board :global(.avinor-board__table tbody tr.is-cancelled) {
+    background: #fff6f5;
+  }
+
+  .avinor-board :global(.avinor-board__time-cell) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .avinor-board :global(.avinor-board__time-main) {
+    font-weight: 700;
+    color: var(--civic-deep);
+  }
+
+  .avinor-board :global(.avinor-board__time-old) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    text-decoration: line-through;
+  }
+
+  .avinor-board :global(.avinor-board__time-new) {
+    display: block;
+    font-weight: 700;
+    color: #b54708;
+  }
+
+  .avinor-board :global(.avinor-board__flight-id) {
+    display: block;
+    font-weight: 700;
+    color: var(--civic-deep);
+    white-space: nowrap;
+  }
+
+  .avinor-board :global(.avinor-board__airline) {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .avinor-board :global(.avinor-board__dir-tag) {
+    display: inline-block;
+    margin-inline-end: 0.4rem;
+    padding: 0.1rem 0.42rem;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .avinor-board :global(.avinor-board__dir-tag.is-arr) {
+    background: #eef4ff;
+    color: #1d4f91;
+  }
+
+  .avinor-board :global(.avinor-board__dir-tag.is-dep) {
+    background: #f4f3ff;
+    color: #5925dc;
+  }
+
+  .avinor-board :global(.avinor-board__route-name) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .avinor-board :global(.avinor-board__status) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .avinor-board :global(.avinor-board__status--scheduled) {
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    border: 1px solid var(--border);
+  }
+
+  .avinor-board :global(.avinor-board__status--delayed) {
+    background: #fffaeb;
+    color: #b54708;
+    border: 1px solid #fedf89;
+  }
+
+  .avinor-board :global(.avinor-board__status--cancelled) {
+    background: #fef3f2;
+    color: #b42318;
+    border: 1px solid #fecdca;
+  }
+
+  .avinor-board :global(.avinor-board__status--arrived) {
+    background: #ecfdf3;
+    color: #027a48;
+    border: 1px solid #abefc6;
+  }
+
+  .avinor-board :global(.avinor-board__status--departed) {
+    background: #eff8ff;
+    color: #175cd3;
+    border: 1px solid #b2ddff;
+  }
+
+  .avinor-board :global(.avinor-board__gate-cell) {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .avinor-board :global(.avinor-board__status-msg) {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .avinor-board :global(.avinor-board__status-msg--warn) {
+    background: #fffaeb;
+    border-color: #fedf89;
+    color: #93370d;
+  }
+
+  .avinor-board :global(.avinor-board__status-msg--err) {
+    background: #fef3f2;
+    border-color: #fecdca;
+    color: #b42318;
+  }
+
+  .avinor-board__ktm {
+    margin-block-start: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+
+  .avinor-board__ktm-title {
+    margin: 0 0 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--civic-deep);
+  }
+
+  .avinor-board__ktm-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .avinor-board__ktm-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--civic);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .avinor-board__footer {
+    margin-block-start: 0.9rem;
+    padding-block-start: 0.65rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .avinor-board__note {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .avinor-board__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  .avinor-board__source,
+  .avinor-board__updated {
+    margin: 0;
+  }
+
+  .avinor-board__source a {
+    color: var(--civic);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 44rem) {
+    .avinor-board__controls {
+      grid-template-columns: 1fr;
+    }
+
+    .avinor-board__datebar {
+      align-items: stretch;
+    }
+  }
+</style>

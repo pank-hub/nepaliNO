@@ -22,6 +22,8 @@ import LocationMapNe from '../../components/content/LocationMapNe.astro'
 import LocationMapNb from '../../components/content/LocationMapNb.astro'
 import YrWeatherNe from '../../components/content/YrWeatherNe.astro'
 import YrWeatherNb from '../../components/content/YrWeatherNb.astro'
+import AvinorFlightBoardNe from '../../components/content/AvinorFlightBoardNe.astro'
+import AvinorFlightBoardNb from '../../components/content/AvinorFlightBoardNb.astro'
 import AiInformationLink from '../../components/content/AiInformationLink.astro'
 import ArticleSummary from '../../components/content/ArticleSummary.astro'
 import ReadAlsoCardNe from '../../components/content/ReadAlsoCardNe.astro'
@@ -47,6 +49,7 @@ import type {ReadAlsoInput} from '../../lib/readAlso/normalize.ts'
 import type {ExpandableSectionInput} from '../../lib/expandableSection/normalize.ts'
 import type {LocationMapBlock} from '../../lib/maps/location'
 import type {YrWeatherBlockInput} from '../../lib/weather/types'
+import type {AvinorFlightBoardInput} from '../../lib/flights/types'
 import {withMapTravelDestination} from '../../lib/entur/mapRendering'
 
 interface TranslationSummary {
@@ -130,6 +133,7 @@ export interface NewsArticle {
     | (InformationBoxInput & {_type: 'informationBox'; _key?: string})
     | (LocationMapBlock & {_type: 'locationMap'; _key?: string})
     | (YrWeatherBlockInput & {_type: 'yrWeather'; _key?: string})
+    | (AvinorFlightBoardInput & {_type: 'avinorFlightBoard'; _key?: string})
     | (ExpandableSectionInput & {_type: 'expandableSection'; _key?: string})
     | (ReadAlsoInput & {_type: 'readAlsoCard'; _key?: string})
   )[]
@@ -203,6 +207,7 @@ const portableTextComponents = {
     informationBox: language === 'ne' ? InformationBoxNe : InformationBoxNb,
     locationMap: language === 'ne' ? LocationMapNe : LocationMapNb,
     yrWeather: language === 'ne' ? YrWeatherNe : YrWeatherNb,
+    avinorFlightBoard: language === 'ne' ? AvinorFlightBoardNe : AvinorFlightBoardNb,
     expandableSection: language === 'ne' ? ExpandableSectionNe : ExpandableSectionNb,
     readAlsoCard: language === 'ne' ? ReadAlsoCardNe : ReadAlsoCardNb,
   },

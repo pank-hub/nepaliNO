@@ -1,5 +1,6 @@
 import {aiTransparencyPage} from './aiTransparencyPage'
 import {articleSummary} from './articleSummary'
+import {avinorFlightBoard} from './avinorFlightBoard'
 import {coalitionCalculator, coalitionCalculatorParty} from './coalitionCalculator'
 import {holidayCalculator} from './holidayCalculator'
 import {directoryListing} from './directoryListing'
@@ -60,6 +61,7 @@ export const schemaTypes = [
   yrWeatherSnapshotDay,
   yrWeatherSnapshotLocation,
   yrWeather,
+  avinorFlightBoard,
   articleSummary,
   readAlso,
   publicInformationGuide,

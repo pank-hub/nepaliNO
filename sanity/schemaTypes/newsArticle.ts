@@ -7,6 +7,7 @@ import {
   getMissingAuthorTypeWarning,
 } from './authorNamePresets'
 import {coalitionCalculatorBlockMember} from './coalitionCalculator'
+import {avinorFlightBoardBlockMember} from './avinorFlightBoard'
 import {holidayCalculatorBlockMember} from './holidayCalculator'
 import {informationBoxBlockMember} from './informationBox'
 import {editorialTableBlockMember} from './editorialTable'
@@ -336,6 +337,7 @@ export const newsArticle = defineType({
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),
         defineArrayMember({type: 'yrWeather'}),
+        avinorFlightBoardBlockMember,
         expandableSectionBlockMember,
         readAlsoBlockMember,
       ],

@@ -1,0 +1,14 @@
+---
+import AvinorFlightBoard from './AvinorFlightBoard.astro'
+import type {AvinorFlightBoardInput} from '../../lib/flights/types.ts'
+
+interface Props {
+  node: AvinorFlightBoardInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<AvinorFlightBoard node={node} index={index} language="ne" />
