@@ -1,0 +1,14 @@
+---
+import InteractiveChecklist from './InteractiveChecklist.astro'
+import type {InteractiveChecklistInput} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: InteractiveChecklistInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<InteractiveChecklist node={node} index={index} language="nb" />

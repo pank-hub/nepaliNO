@@ -85,6 +85,9 @@ jobs:
       - name: Test editorial table
         run: npm run test:editorial-table
 
+      - name: Test reusable editorial blocks
+        run: npm run test:editorial-blocks
+
       - name: Test Topic slug validation
         run: npm run test:topic-slug
 

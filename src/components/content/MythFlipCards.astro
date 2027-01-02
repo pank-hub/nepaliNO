@@ -1,0 +1,226 @@
+---
+import type {SupportedLanguage} from '../../i18n/config'
+import {
+  getEditorialBlockCopy,
+  normalizeMythFlipCards,
+  type MythFlipCardsInput,
+} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: MythFlipCardsInput
+  language: SupportedLanguage | string
+  index?: number
+}
+
+const {node, language, index = 0} = Astro.props
+const lang = language === 'nb' ? 'nb' : 'ne'
+const data = normalizeMythFlipCards(node, lang, index)
+const copy = getEditorialBlockCopy(lang)
+const titleId = data ? `myth-cards-title-${data.idSuffix}` : undefined
+---
+
+{
+  data && (
+    <section
+      class="myth-flip-cards not-prose"
+      aria-labelledby={titleId}
+      data-open-label={copy.mythOpenLabel}
+      data-close-label={copy.mythCloseLabel}
+    >
+      <div class="myth-cards__head">
+        <p class="myth-cards__eyebrow">{copy.mythEyebrow}</p>
+        <h3 class="myth-cards__title" id={titleId}>
+          {data.title}
+        </h3>
+        <p class="myth-cards__subtitle">{data.subtitle}</p>
+      </div>
+
+      <div class="myth-cards__grid">
+        {data.cards.map((card) => (
+          <button
+            type="button"
+            class="myth-cards__card"
+            aria-expanded="false"
+            data-myth-trigger
+            data-open="false"
+          >
+            <span class="myth-cards__q-row">
+              <span class="myth-cards__q">{card.question}</span>
+              <span class="myth-cards__toggle" data-myth-toggle-label>
+                {copy.mythOpenLabel}
+              </span>
+            </span>
+
+            <span class="myth-cards__hint" data-myth-hint>
+              {copy.mythHint}
+            </span>
+
+            <span class="myth-cards__answer" data-myth-answer hidden>
+              <span class={`myth-cards__verdict myth-cards__verdict--${card.verdictTone}`}>
+                {card.verdictLabel}
+              </span>
+              <span class="myth-cards__explanation">{card.explanation}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import {initEditorialBlocks} from '../../lib/editorialBlocks/client.ts'
+
+  initEditorialBlocks()
+  document.addEventListener('astro:page-load', () => {
+    initEditorialBlocks()
+  })
+</script>
+
+<style>
+  .myth-flip-cards {
+    margin: 2rem 0;
+    padding: clamp(1.1rem, 2.8vw, 1.65rem);
+    border: 1px solid var(--border, rgb(23 37 52 / 0.14));
+    border-radius: var(--radius-lg, 0.85rem);
+    background: var(--surface, #ffffff);
+    box-shadow: var(--shadow-soft, 0 2px 10px rgb(15 23 42 / 0.05));
+    color: #172534;
+  }
+
+  .myth-cards__eyebrow {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #1d4f91;
+  }
+
+  .myth-cards__title {
+    margin: 0.25rem 0 0.2rem;
+    font-size: clamp(1.15rem, 2.4vw, 1.38rem);
+    font-weight: 800;
+    color: #172534;
+    line-height: 1.35;
+  }
+
+  .myth-cards__subtitle {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: #526375;
+  }
+
+  .myth-cards__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .myth-cards__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .myth-cards__card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    font-family: inherit;
+    padding: 0.95rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgb(23 37 52 / 0.15);
+    background: #f8f5ef;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .myth-cards__card:hover {
+    border-color: rgb(198 42 31 / 0.55);
+  }
+
+  .myth-cards__card[data-open='true'] {
+    background: #ffffff;
+    border-color: #172534;
+    box-shadow: 0 4px 14px rgb(23 37 52 / 0.07);
+  }
+
+  .myth-cards__card:focus-visible {
+    outline: 2px solid #1d4f91;
+    outline-offset: 2px;
+  }
+
+  .myth-cards__q-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  .myth-cards__q {
+    font-size: 0.94rem;
+    font-weight: 800;
+    line-height: 1.45;
+    color: #172534;
+  }
+
+  .myth-cards__toggle {
+    flex-shrink: 0;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: rgb(23 37 52 / 0.1);
+    color: #172534;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .myth-cards__hint {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: #526375;
+    font-weight: 600;
+  }
+
+  .myth-cards__answer {
+    display: block;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(23 37 52 / 0.11);
+  }
+
+  .myth-cards__answer[hidden] {
+    display: none;
+  }
+
+  .myth-cards__verdict {
+    display: inline-block;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .myth-cards__verdict--yes {
+    background: #dcfce7;
+    color: #065f46;
+  }
+
+  .myth-cards__verdict--no {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .myth-cards__verdict--depends {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .myth-cards__explanation {
+    display: block;
+    margin-top: 0.45rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #2d3e50;
+  }
+</style>

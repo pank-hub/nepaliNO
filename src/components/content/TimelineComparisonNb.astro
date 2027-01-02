@@ -1,0 +1,14 @@
+---
+import TimelineComparison from './TimelineComparison.astro'
+import type {TimelineComparisonInput} from '../../lib/editorialBlocks/normalize.ts'
+
+interface Props {
+  node: TimelineComparisonInput
+  index?: number
+  isInline?: boolean
+}
+
+const {node, index} = Astro.props
+---
+
+<TimelineComparison node={node} index={index} language="nb" />
