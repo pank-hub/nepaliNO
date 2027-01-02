@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   formatOsloTime,
+  getFlightBoardCopy,
   isIsoDateString,
+  NORWEGIAN_AIRPORTS,
   normalizeAvinorFlightBoardBlock,
   parseAvinorLookupXml,
   parseAvinorXml,
@@ -55,7 +57,7 @@ test('parseAvinorXml extracts flights, Oslo local times, delays, and statuses', 
   assert.equal(parsed.flights[0].statusCode, 'A')
   assert.equal(parsed.flights[0].scheduleTimeLocal, '10:10')
   assert.equal(parsed.flights[0].statusTimeLocal, '10:11')
-  assert.equal(parsed.flights[0].airportName, 'इस्तानबुल (टर्की)')
+  assert.equal(parsed.flights[0].airportName, 'इस्तानबुल')
 
   assert.equal(parsed.flights[1].flightId, 'QR175')
   assert.equal(parsed.flights[1].delayed, true)
@@ -64,7 +66,7 @@ test('parseAvinorXml extracts flights, Oslo local times, delays, and statuses', 
   assert.equal(parsed.flights[1].scheduleTimeLocal, '13:30')
   assert.equal(parsed.flights[1].statusTimeLocal, '17:53')
   assert.equal(parsed.flights[1].airlineName, 'Qatar Airways')
-  assert.equal(parsed.flights[1].airportName, 'दोहा (कतार)')
+  assert.equal(parsed.flights[1].airportName, 'दोहा')
 
   assert.equal(parsed.flights[2].flightId, 'EK160')
   assert.equal(parsed.flights[2].statusCode, 'C')
@@ -106,4 +108,12 @@ test('isIsoDateString, sanitizeIataCode, and formatOsloTime validate edge cases'
   const t = formatOsloTime('2027-01-02T23:30:00Z')
   assert.equal(t.date, '2027-01-03')
   assert.equal(t.time, '00:30')
+})
+
+test('Norwegian city labels and Nepali UI copy use clean city names and natural phrasing', () => {
+  const osl = NORWEGIAN_AIRPORTS.find((a) => a.code === 'OSL')
+  const tos = NORWEGIAN_AIRPORTS.find((a) => a.code === 'TOS')
+  assert.equal(osl?.labelNe, 'ओस्लो')
+  assert.equal(tos?.labelNe, 'त्रोम्स्यो')
+  assert.equal(getFlightBoardCopy('ne').refresh, 'रिफ्रेश गर्नुस्')
 })
