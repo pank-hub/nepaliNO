@@ -3,6 +3,7 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {cityRuleExplorerBlockMember} from './cityRuleExplorer'
 import {coalitionCalculatorBlockMember} from './coalitionCalculator'
 import {holidayCalculatorBlockMember} from './holidayCalculator'
+import {avinorFlightBoardBlockMember} from './avinorFlightBoard'
 import {informationBoxBlockMember} from './informationBox'
 import {interactiveChecklistBlockMember} from './interactiveChecklist'
 import {editorialTableBlockMember} from './editorialTable'
@@ -340,6 +341,7 @@ export const publicInformationGuide = defineType({
         informationBoxBlockMember,
         defineArrayMember({type: 'locationMap'}),
         defineArrayMember({type: 'yrWeather'}),
+        avinorFlightBoardBlockMember,
         expandableSectionBlockMember,
         readAlsoBlockMember,
       ],
