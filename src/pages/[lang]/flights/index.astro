@@ -1,0 +1,376 @@
+---
+import {sanityClient} from 'sanity:client'
+import SiteFooter from '../../../components/SiteFooter.astro'
+import SiteHeader from '../../../components/SiteHeader.astro'
+import NorwayNepalFlightHub from '../../../components/flights/NorwayNepalFlightHub.astro'
+import {isSectionEnabled} from '../../../config/languageSections'
+import {getTranslations} from '../../../i18n'
+import type {SupportedLanguage} from '../../../i18n/config'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+
+export const prerender = false
+
+const {lang} = Astro.params
+if (lang !== 'ne' && lang !== 'nb') {
+  return Astro.redirect('/ne/flights/', 302)
+}
+
+const language = lang as SupportedLanguage
+if (!isSectionEnabled(language, 'flights')) {
+  return Astro.redirect(`/${language}/`, 302)
+}
+
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, s-maxage=300, stale-while-revalidate=600',
+)
+
+const translations = getTranslations(language)
+
+interface RelatedTravelStory {
+  title: string
+  slug: string
+  summary?: string
+  publishedAt?: string
+}
+
+let travelStories: RelatedTravelStory[] = []
+try {
+  travelStories = await sanityClient.fetch<RelatedTravelStory[]>(
+    `*[
+      _type == "newsArticle" &&
+      language == $language &&
+      defined(publishedAt) &&
+      publishedAt <= now() &&
+      (
+        slug.current match "*flight*" ||
+        slug.current match "*oslo-kathmandu*" ||
+        slug.current match "*avinor*" ||
+        slug.current match "*airport*" ||
+        slug.current match "*airspace*" ||
+        title match "*उडान*" ||
+        title match "*विमानस्थल*"
+      )
+    ] | order(publishedAt desc)[0...3]{
+      title,
+      "slug": slug.current,
+      summary,
+      publishedAt
+    }`,
+    {language},
+  )
+} catch {
+  travelStories = []
+}
+
+const pageTitle =
+  language === 'nb'
+    ? 'Flystatus Norge–Nepal (Oslo ⇄ Katmandu) | nepali.no'
+    : 'ओस्लो–काठमाडौँ लाइभ उडान स्थिति (Oslo ⇄ KTM) | nepali.no'
+
+const pageDescription =
+  language === 'nb'
+    ? 'Sjekk sanntids flystatus for både Norge-etappen (Avinor) og Katmandu (KTM) via Doha, Dubai, Istanbul og Bangkok.'
+    : 'ओस्लो र नर्वेका प्रमुख सहर (Avinor) तथा काठमाडौँ (KTM) बाट दोहा, दुबई, इस्तानबुल र बैंकक हुँदै हुने उडानको लाइभ स्थिति, मिति र यात्रु अधिकार एकै ठाउँमा।'
+---
+
+<BaseLayout language={language} title={pageTitle} description={pageDescription}>
+  <SiteHeader
+    slot="header"
+    language={language}
+    alternatePath={`/${language === 'ne' ? 'nb' : 'ne'}/flights/`}
+  />
+
+  <main class="flights-page">
+    <header class="flights-hero">
+      <div class="container flights-hero__inner">
+        <nav class="flights-breadcrumb" aria-label={translations.navigation.home}>
+          <a href={`/${language}/`}>{translations.navigation.home}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{translations.navigation.flights}</span>
+        </nav>
+
+        <div class="flights-hero__eyebrow-row">
+          <span class="flights-pill">लाइभ उडान स्थिति · नर्वे ⇄ नेपाल</span>
+          <span class="flights-sub-pill">Avinor (OSL/नर्वे) + AeroDataBox (काठमाडौँ KTM)</span>
+        </div>
+
+        <h1>ओस्लो–काठमाडौँ लाइभ उडान स्थिति</h1>
+        <p class="flights-hero__lead">
+          दोहा (DOH), दुबई (DXB), इस्तानबुल (IST/SAW) र बैंकक (BKK) हुँदै नर्वे र काठमाडौँ दुवैतर्फका
+          आगमन–प्रस्थान, ढिलाइ र रद्द विवरण मिति तथा उडान नम्बरअनुसार एउटै स्क्रिनमा जाँच्नुस्।
+        </p>
+      </div>
+    </header>
+
+    <div class="container flights-page__body">
+      <NorwayNepalFlightHub language={language} />
+
+      <!-- EU/EØS Passenger Rights Quick Guide -->
+      <section class="flights-rights" aria-labelledby="rights-heading">
+        <div class="flights-rights__head">
+          <h2 id="rights-heading">उडान ढिलाइ वा रद्द भएमा यात्रु अधिकार (EU/EØS 261/2004)</h2>
+          <p>
+            नर्वे र काठमाडौँबीच यात्रा गर्दा कुन उडानमा युरोपेली यात्रु अधिकार लागु हुन्छ भन्ने जान्नु महत्त्वपूर्ण छ।
+          </p>
+        </div>
+
+        <div class="flights-rights__grid">
+          <article class="flights-rights__card">
+            <h3>ओस्लो (नर्वे) बाट उड्ने सबै उडान</h3>
+            <ul>
+              <li><strong>सबै एयरलाइन्समा लागु:</strong> कतार, इमिरेट्स, टर्किस, थाई वा जुनसुकै एयरलाइन्स भए पनि EU/EØS नियम लागु हुन्छ।</li>
+              <li><strong>हेरचाह (Care):</strong> लामो ढिलाइ वा रद्द भएमा खाना, पेय, आवश्यक परे होटल र विमानस्थल यातायात एयरलाइन्सले व्यहोर्नुपर्छ।</li>
+              <li><strong>विकल्प:</strong> अर्को उपलब्ध उडान (rebooking) वा टिकटको पूरा रकम फिर्तामध्ये एक रोज्न पाइन्छ।</li>
+              <li><strong>नगद क्षतिपूर्ति:</strong> प्राविधिक वा एयरलाइन्सको गल्तीले ३+ घण्टा ढिला भए क्षतिपूर्ति दाबी गर्न मिल्छ; युद्ध, हवाई क्षेत्र बन्द वा प्रतिकूल मौसमजस्तो असाधारण परिस्थितिमा नगद क्षतिपूर्ति लागु हुँदैन।</li>
+            </ul>
+          </article>
+
+          <article class="flights-rights__card">
+            <h3>काठमाडौँ (KTM) बाट नर्वे आउने उडान</h3>
+            <ul>
+              <li><strong>गैर–EU एयरलाइन्समा फरक नियम:</strong> कतार, इमिरेट्स, फ्लाइदुबई वा टर्किसजस्ता गैर–EU एयरलाइन्सबाट काठमाडौँबाट उड्दा EU 261 स्वतः लागु हुँदैन; सम्बन्धित एयरलाइन्सको नियम र मोन्ट्रियल महासन्धि लागु हुन्छ।</li>
+              <li><strong>एउटै बुकिङ (Single PNR):</strong> काठमाडौँदेखि ओस्लोसम्म एउटै टिकटमा भए पहिलो उडान ढिला भएर ट्रान्जिट छुटेमा अर्को उडान मिलाउने दायित्व एयरलाइन्सकै हुन्छ।</li>
+              <li><strong>छुट्टाछुट्टै टिकट:</strong> दुई फरक बुकिङमा टिकट काटेको भए ट्रान्जिट छुट्दा अर्को एयरलाइन्स जिम्मेवार हुँदैन — त्यसैले यात्रा बिमा र पर्याप्त ट्रान्जिट समय सुरक्षित राख्नुस्।</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="flights-rights__links">
+          <a href="https://www.forbrukerradet.no/fly/" target="_blank" rel="noopener noreferrer">
+            Forbrukerrådet: उडान अधिकार क्याल्कुलेटर ↗
+          </a>
+          <a href="https://www.transportklagenemnda.no/" target="_blank" rel="noopener noreferrer">
+            Transportklagenemnda (उजुरी निकाय) ↗
+          </a>
+          <a href="https://www.regjeringen.no/no/tema/utenrikssaker/reiseinformasjon/id2413163/" target="_blank" rel="noopener noreferrer">
+            UD आधिकारिक यात्रा सूचना ↗
+          </a>
+        </div>
+      </section>
+
+      {travelStories.length > 0 && (
+        <section class="flights-related" aria-labelledby="related-travel-heading">
+          <h2 id="related-travel-heading">उडान र यात्रासम्बन्धी ताजा समाचार</h2>
+          <div class="flights-related__grid">
+            {travelStories.map((story) => (
+              <a class="flights-related__card" href={`/${language}/news/${story.slug}/`}>
+                <h3>{story.title}</h3>
+                {story.summary && <p>{story.summary}</p>}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </main>
+
+  <SiteFooter slot="footer" language={language} />
+</BaseLayout>
+
+<style>
+  .flights-hero {
+    padding-block: 1.75rem 1.85rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--surface-muted) 0%, var(--surface) 100%);
+  }
+
+  .flights-hero__inner {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .flights-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .flights-breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .flights-breadcrumb a:hover {
+    color: var(--civic-deep);
+    text-decoration: underline;
+  }
+
+  .flights-hero__eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .flights-pill {
+    display: inline-flex;
+    padding: 0.24rem 0.7rem;
+    border-radius: 999px;
+    background: var(--civic-deep);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .flights-sub-pill {
+    display: inline-flex;
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .flights-hero h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    line-height: 1.25;
+    color: var(--civic-deep);
+  }
+
+  .flights-hero__lead {
+    margin: 0;
+    max-width: 52rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .flights-page__body {
+    display: grid;
+    gap: 2.25rem;
+    padding-block: 1.75rem 3rem;
+  }
+
+  .flights-rights {
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.35rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .flights-rights__head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--civic-deep);
+  }
+
+  .flights-rights__head p {
+    margin: 0.3rem 0 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .flights-rights__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .flights-rights__card {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+
+  .flights-rights__card h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1rem;
+    color: var(--civic-deep);
+  }
+
+  .flights-rights__card ul {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .flights-rights__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .flights-rights__links a {
+    display: inline-flex;
+    padding: 0.38rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .flights-rights__links a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  .flights-related {
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .flights-related h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--civic-deep);
+  }
+
+  .flights-related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .flights-related__card {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    text-decoration: none;
+    color: inherit;
+    align-content: start;
+  }
+
+  .flights-related__card:hover {
+    border-color: var(--brand);
+  }
+
+  .flights-related__card h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: var(--civic-deep);
+  }
+
+  .flights-related__card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .flights-rights__grid,
+    .flights-related__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

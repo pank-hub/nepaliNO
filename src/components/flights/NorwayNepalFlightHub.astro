@@ -1,0 +1,1632 @@
+---
+import {
+  AERODATABOX_ATTRIBUTION,
+  formatKathmanduDate,
+  KTM_NORWAY_TRANSIT_HUBS,
+  KTM_QUICK_TRACK_FLIGHTS,
+} from '../../lib/flights/aerodatabox.ts'
+import {
+  AVINOR_ATTRIBUTION,
+  formatOsloDate,
+  getFlightBoardCopy,
+  KATHMANDU_SECOND_LEG_LINKS,
+  NEPAL_TRANSIT_AIRPORTS,
+  NORWEGIAN_AIRPORTS,
+} from '../../lib/flights/avinor.ts'
+import type {FlightLanguage} from '../../lib/flights/types.ts'
+
+interface Props {
+  language: FlightLanguage
+}
+
+const {language} = Astro.props
+const copy = getFlightBoardCopy(language)
+const todayOslo = formatOsloDate(new Date())
+const todayKtm = formatKathmanduDate(new Date())
+
+const hubCopy =
+  language === 'nb'
+    ? {
+        modeBoth: 'Oslo ⇄ Katmandu (begge etapper)',
+        modeNorway: 'Kun Norge (Avinor)',
+        modeKtm: 'Kun Katmandu (KTM)',
+        journeyAll: 'Begge veier',
+        journeyOslToKtm: 'Oslo → Katmandu',
+        journeyKtmToOsl: 'Katmandu → Oslo',
+        copyLink: 'Kopier lenke',
+        copiedLink: 'Lenke kopiert!',
+        osloClock: 'Oslo',
+        ktmClock: 'Katmandu',
+        legNorwayTitle: 'Norge-etappen (Avinor sanntid)',
+        legNorwaySub: 'Avganger og ankomster ved valgt norsk flyplass',
+        legKtmTitle: 'Katmandu-etappen · KTM (AeroDataBox)',
+        legKtmSub: 'Internasjonale avganger og ankomster ved Tribhuvan (KTM)',
+        ktmTimeCol: 'Tid (Katmandu)',
+        ktmAllIntl: 'Alle internasjonale (KTM)',
+        ktmUnconfiguredTitle: 'Katmandu (KTM) sanntidsfeed klargjøres',
+        ktmUnconfiguredBody:
+          'Oslo-etappen vises i sanntid fra Avinor. For Katmandu (KTM) kan du sjekke de viktigste rutenumrene direkte nedenfor inntil sanntidsnøkkelen aktiveres.',
+        ktmError: 'Kunne ikke hente Katmandu-flydata akkurat nå. Bruk direktelenkene under.',
+        hubPulseTitle: 'Status ved hovedknutepunktene i dag',
+        hubDoha: 'Doha',
+        hubDubai: 'Dubai',
+        hubIstanbul: 'Istanbul',
+        hubBangkok: 'Bangkok',
+        onTimeLabel: 'i rute / ok',
+        noFlightsHub: 'Ingen fly i dag',
+      }
+    : {
+        modeBoth: 'ओस्लो ⇄ काठमाडौँ (दुवै खण्ड)',
+        modeNorway: 'नर्वे मात्र (Avinor)',
+        modeKtm: 'काठमाडौँ (KTM) मात्र',
+        journeyAll: 'दुवै तर्फ',
+        journeyOslToKtm: 'ओस्लो → काठमाडौँ',
+        journeyKtmToOsl: 'काठमाडौँ → ओस्लो',
+        copyLink: 'लिंक कपी गर्नुस्',
+        copiedLink: 'लिंक कपी भयो!',
+        osloClock: 'ओस्लो समय',
+        ktmClock: 'काठमाडौँ समय',
+        legNorwayTitle: 'नर्वे खण्ड · लाइभ तालिका',
+        legNorwaySub: 'छानिएको नर्वेली सहरको आगमन र प्रस्थान (ओस्लो समय)',
+        legKtmTitle: 'काठमाडौँ खण्ड · त्रिभुवन विमानस्थल (KTM)',
+        legKtmSub: 'काठमाडौँबाट उड्ने र ओर्लने अन्तर्राष्ट्रिय उडान (नेपाल समय)',
+        ktmTimeCol: 'समय (काठमाडौँ)',
+        ktmAllIntl: 'सबै अन्तर्राष्ट्रिय',
+        ktmUnconfiguredTitle: 'काठमाडौँ (KTM) लाइभ फिड जडान तयारीमा',
+        ktmUnconfiguredBody:
+          'ओस्लो र नर्वे तर्फका उडान Avinor बाट लाइभ देखाइएको छ। काठमाडौँ (KTM) लाइभ API सक्रिय नहुँदासम्म मुख्य उडान नम्बरहरू तलबाट एक क्लिकमा जाँच्न सकिन्छ।',
+        ktmError: 'अहिले काठमाडौँ (KTM) को लाइभ डेटा लोड हुन सकेन। तलका एयरलाइन्स लिंक प्रयोग गर्नुस्।',
+        hubPulseTitle: 'मुख्य ट्रान्जिट सहरको आजको अवस्था (ओस्लो + काठमाडौँ)',
+        hubDoha: 'दोहा',
+        hubDubai: 'दुबई',
+        hubIstanbul: 'इस्तानबुल',
+        hubBangkok: 'बैंकक',
+        onTimeLabel: 'सामान्य',
+        noFlightsHub: 'आज उडान छैन',
+      }
+
+const payload = JSON.stringify({
+  language,
+  todayOslo,
+  todayKtm,
+  nepalTransitAirports: [...NEPAL_TRANSIT_AIRPORTS],
+  ktmTransitHubs: [...KTM_NORWAY_TRANSIT_HUBS],
+  ktmQuickFlights: KTM_QUICK_TRACK_FLIGHTS.map((f) => ({
+    flightId: f.flightId,
+    airline: f.airline,
+    route: language === 'ne' ? f.routeNe : f.routeNb,
+    hub: f.hub,
+    url: f.url,
+  })),
+  copy,
+  hubCopy,
+}).replace(/</g, '\\u003c')
+---
+
+<section class="flight-hub" data-flight-hub aria-label={copy.defaultTitle}>
+  <script is:inline type="application/json" data-flight-hub-payload set:html={payload} />
+
+  <!-- Top Live Clocks & Weather Strip -->
+  <div class="flight-hub__pulse-bar">
+    <div class="flight-hub__clocks">
+      <div class="flight-hub__clock-chip">
+        <span class="flight-hub__clock-label">{hubCopy.osloClock}</span>
+        <strong class="flight-hub__clock-time" data-clock-oslo>--:--</strong>
+        <span class="flight-hub__weather-mini" data-weather-oslo></span>
+      </div>
+      <span class="flight-hub__clock-diff" data-clock-diff aria-hidden="true">⇄</span>
+      <div class="flight-hub__clock-chip">
+        <span class="flight-hub__clock-label">{hubCopy.ktmClock}</span>
+        <strong class="flight-hub__clock-time" data-clock-ktm>--:--</strong>
+        <span class="flight-hub__weather-mini" data-weather-ktm></span>
+      </div>
+    </div>
+
+    <div class="flight-hub__top-actions">
+      <button type="button" class="flight-hub__action-btn" data-hub-copy-link>
+        {hubCopy.copyLink}
+      </button>
+      <button type="button" class="flight-hub__action-btn flight-hub__action-btn--primary" data-hub-refresh>
+        {copy.refresh}
+      </button>
+    </div>
+  </div>
+
+  <!-- Primary Mode Tabs: Both Legs / Norway Only / Kathmandu Only -->
+  <div class="flight-hub__mode-row">
+    <div class="flight-hub__mode-tabs" role="tablist" aria-label={copy.colRoute}>
+      <button type="button" role="tab" aria-selected="true" class="flight-hub__mode-tab is-active" data-hub-mode="both">
+        {hubCopy.modeBoth}
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="flight-hub__mode-tab" data-hub-mode="norway">
+        {hubCopy.modeNorway}
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="flight-hub__mode-tab" data-hub-mode="ktm">
+        {hubCopy.modeKtm}
+      </button>
+    </div>
+
+    <div class="flight-hub__journey-group" role="group" data-journey-group>
+      <button type="button" class="flight-hub__seg is-active" data-journey="all">
+        {hubCopy.journeyAll}
+      </button>
+      <button type="button" class="flight-hub__seg" data-journey="osl-to-ktm">
+        {hubCopy.journeyOslToKtm}
+      </button>
+      <button type="button" class="flight-hub__seg" data-journey="ktm-to-osl">
+        {hubCopy.journeyKtmToOsl}
+      </button>
+    </div>
+  </div>
+
+  <!-- Date Bar + Date Picker -->
+  <div class="flight-hub__datebar" role="group" aria-label={copy.dateLabel}>
+    <div class="flight-hub__date-pills" data-hub-date-pills>
+      <button type="button" class="flight-hub__pill is-active" data-date={todayOslo}>
+        {copy.today}
+      </button>
+    </div>
+    <label class="flight-hub__date-picker">
+      <span>{copy.dateLabel}</span>
+      <input type="date" value={todayOslo} data-hub-date-input aria-label={copy.dateLabel} />
+    </label>
+  </div>
+
+  <!-- Controls: City Switcher + Search + Hub Filter Chips -->
+  <div class="flight-hub__controls">
+    <label class="flight-hub__select-wrap" data-hub-airport-wrap>
+      <span class="sr-only">{copy.airportLabel}</span>
+      <select data-hub-airport aria-label={copy.airportLabel}>
+        {NORWEGIAN_AIRPORTS.map((ap) => (
+          <option value={ap.code} selected={ap.code === 'OSL'}>
+            {language === 'ne' ? ap.labelNe : ap.labelNb}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <div class="flight-hub__search-wrap">
+      <input
+        type="search"
+        class="flight-hub__search"
+        placeholder={copy.searchPlaceholder}
+        aria-label={copy.searchPlaceholder}
+        data-hub-search
+      />
+    </div>
+  </div>
+
+  <div class="flight-hub__hub-chips" role="group" aria-label={copy.colRoute}>
+    <button type="button" class="flight-hub__chip is-active" data-hub-filter="nepal-transit">
+      {copy.filterNepalTransit}
+    </button>
+    <button type="button" class="flight-hub__chip" data-hub-filter="DOH">
+      {copy.filterDoha}
+    </button>
+    <button type="button" class="flight-hub__chip" data-hub-filter="DXB,DWC,SHJ">
+      {copy.filterDubai}
+    </button>
+    <button type="button" class="flight-hub__chip" data-hub-filter="IST,SAW">
+      {copy.filterIstanbul}
+    </button>
+    <button type="button" class="flight-hub__chip" data-hub-filter="BKK,DMK">
+      {hubCopy.hubBangkok} (BKK)
+    </button>
+    <button type="button" class="flight-hub__chip" data-hub-filter="all">
+      {copy.filterAll}
+    </button>
+  </div>
+
+  <!-- At-a-Glance Transit Hub Summary Cards -->
+  <div class="flight-hub__summary-grid" data-hub-pulse-cards aria-label={hubCopy.hubPulseTitle}>
+    <button type="button" class="flight-hub__pulse-card" data-pulse-hub="DOH">
+      <span class="flight-hub__pulse-city">{hubCopy.hubDoha} <small>DOH</small></span>
+      <span class="flight-hub__pulse-meta" data-pulse-stat="DOH">—</span>
+    </button>
+    <button type="button" class="flight-hub__pulse-card" data-pulse-hub="DXB,DWC,SHJ">
+      <span class="flight-hub__pulse-city">{hubCopy.hubDubai} <small>DXB</small></span>
+      <span class="flight-hub__pulse-meta" data-pulse-stat="DXB">—</span>
+    </button>
+    <button type="button" class="flight-hub__pulse-card" data-pulse-hub="IST,SAW">
+      <span class="flight-hub__pulse-city">{hubCopy.hubIstanbul} <small>IST</small></span>
+      <span class="flight-hub__pulse-meta" data-pulse-stat="IST">—</span>
+    </button>
+    <button type="button" class="flight-hub__pulse-card" data-pulse-hub="BKK,DMK">
+      <span class="flight-hub__pulse-city">{hubCopy.hubBangkok} <small>BKK</small></span>
+      <span class="flight-hub__pulse-meta" data-pulse-stat="BKK">—</span>
+    </button>
+  </div>
+
+  <!-- Two-Leg Panels -->
+  <div class="flight-hub__panels" data-hub-panels>
+    <!-- Panel 1: Norway / Avinor -->
+    <article class="flight-hub__panel" data-panel="norway">
+      <header class="flight-hub__panel-head">
+        <div>
+          <h2 class="flight-hub__panel-title" data-norway-title>{hubCopy.legNorwayTitle}</h2>
+          <p class="flight-hub__panel-sub">{hubCopy.legNorwaySub}</p>
+        </div>
+        <div class="flight-hub__panel-badges">
+          <span class="flight-hub__live-badge"><span class="flight-hub__live-dot"></span>{copy.liveBadge}</span>
+          <span class="flight-hub__updated-text" data-norway-updated></span>
+        </div>
+      </header>
+      <div class="flight-hub__stats-row" data-norway-stats aria-live="polite"></div>
+      <div class="flight-hub__table-box" data-norway-body>
+        <p class="flight-hub__msg">{copy.loading}</p>
+      </div>
+      <footer class="flight-hub__panel-foot">
+        <a href={AVINOR_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">
+          {AVINOR_ATTRIBUTION.text}
+        </a>
+        {' · '}
+        <a href={AVINOR_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">www.avinor.no</a>
+      </footer>
+    </article>
+
+    <!-- Panel 2: Kathmandu / AeroDataBox -->
+    <article class="flight-hub__panel" data-panel="ktm">
+      <header class="flight-hub__panel-head">
+        <div>
+          <h2 class="flight-hub__panel-title">{hubCopy.legKtmTitle}</h2>
+          <p class="flight-hub__panel-sub">{hubCopy.legKtmSub}</p>
+        </div>
+        <div class="flight-hub__panel-badges">
+          <span class="flight-hub__live-badge" data-ktm-badge><span class="flight-hub__live-dot"></span>KTM</span>
+          <span class="flight-hub__updated-text" data-ktm-updated></span>
+        </div>
+      </header>
+      <div class="flight-hub__stats-row" data-ktm-stats aria-live="polite"></div>
+      <div class="flight-hub__table-box" data-ktm-body>
+        <p class="flight-hub__msg">{copy.loading}</p>
+      </div>
+      <footer class="flight-hub__panel-foot">
+        <a href={AERODATABOX_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">
+          {AERODATABOX_ATTRIBUTION.text}
+        </a>
+        {' · '}
+        <a href="https://www.tiairport.com.np/" target="_blank" rel="noopener noreferrer">TIA (KTM)</a>
+      </footer>
+    </article>
+  </div>
+
+  <!-- Direct Airline & TIA Quick Links -->
+  <div class="flight-hub__ktm-links-box">
+    <p class="flight-hub__ktm-links-title">{copy.ktmTitle}</p>
+    <div class="flight-hub__ktm-links">
+      {KATHMANDU_SECOND_LEG_LINKS.map((item) => (
+        <a href={item.url} target="_blank" rel="noopener noreferrer">
+          {language === 'ne' ? item.labelNe : item.labelNb}
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const NE_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९']
+
+  function toDigits(str: string, lang: string): string {
+    if (lang !== 'ne') return str
+    return str.replace(/\d/g, (d) => NE_DIGITS[Number(d)] ?? d)
+  }
+
+  function addDaysIso(iso: string, delta: number): string {
+    const [y, m, d] = iso.split('-').map(Number)
+    const dt = new Date(Date.UTC(y, m - 1, d + delta))
+    return dt.toISOString().slice(0, 10)
+  }
+
+  function formatPill(iso: string, todayIso: string, lang: string, copy: Record<string, string>): string {
+    const [, m, d] = iso.split('-').map(Number)
+    const dd = String(d).padStart(2, '0')
+    const mm = String(m).padStart(2, '0')
+    const shortDate = toDigits(`${dd}.${mm}`, lang)
+    if (iso === todayIso) return `${copy.today} (${shortDate})`
+    if (iso === addDaysIso(todayIso, 1)) return `${copy.tomorrow} (${shortDate})`
+    if (iso === addDaysIso(todayIso, -1)) return `${copy.yesterday} (${shortDate})`
+    return shortDate
+  }
+
+  interface FlightRow {
+    uniqueId: string
+    airline: string
+    airlineName: string
+    flightId: string
+    arrDep: 'A' | 'D'
+    airport: string
+    airportName: string
+    scheduleDate: string
+    scheduleTimeLocal: string
+    statusCode: string
+    statusTimeLocal?: string
+    delayed: boolean
+    gate?: string
+    belt?: string
+  }
+
+  function getStatusInfo(fl: FlightRow, lang: string, copy: Record<string, string>) {
+    const t = fl.statusTimeLocal ? toDigits(fl.statusTimeLocal, lang) : ''
+    if (fl.statusCode === 'C') return {text: copy.statusCancelled, tone: 'cancelled'}
+    if (fl.delayed && fl.statusCode !== 'A' && fl.statusCode !== 'D') {
+      return {text: t ? `${copy.statusDelayed} ${t}` : copy.statusDelayed, tone: 'delayed'}
+    }
+    if (fl.statusCode === 'A') return {text: t ? `${copy.statusArrived} ${t}` : copy.statusArrived, tone: 'arrived'}
+    if (fl.statusCode === 'D') return {text: t ? `${copy.statusDeparted} ${t}` : copy.statusDeparted, tone: 'departed'}
+    if (fl.statusCode === 'E' && t) {
+      return {
+        text: fl.delayed ? `${copy.statusDelayed} ${t}` : `${copy.statusNewTime} ${t}`,
+        tone: fl.delayed ? 'delayed' : 'scheduled',
+      }
+    }
+    if (fl.statusCode === 'N') return {text: copy.statusNewInfo, tone: 'delayed'}
+    return {text: copy.statusScheduled, tone: 'scheduled'}
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-flight-hub]').forEach((root) => {
+    if (root.dataset.hubBound === 'true') return
+    root.dataset.hubBound = 'true'
+
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-flight-hub-payload]')
+    if (!payloadEl?.textContent) return
+
+    const cfg = JSON.parse(payloadEl.textContent) as {
+      language: 'ne' | 'nb'
+      todayOslo: string
+      todayKtm: string
+      nepalTransitAirports: string[]
+      ktmTransitHubs: string[]
+      ktmQuickFlights: Array<{flightId: string; airline: string; route: string; hub: string; url: string}>
+      copy: Record<string, string>
+      hubCopy: Record<string, string>
+    }
+
+    const params = new URLSearchParams(window.location.search)
+    const initialMode = (['both', 'norway', 'ktm'].includes(params.get('mode') || '')
+      ? params.get('mode')
+      : 'both') as 'both' | 'norway' | 'ktm'
+    const initialJourney = (['all', 'osl-to-ktm', 'ktm-to-osl'].includes(params.get('journey') || '')
+      ? params.get('journey')
+      : 'all') as 'all' | 'osl-to-ktm' | 'ktm-to-osl'
+    const initialAirport = (params.get('airport') || 'OSL').toUpperCase()
+    const initialHub = params.get('hub') || 'nepal-transit'
+    const initialDate =
+      params.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '')
+        ? (params.get('date') as string)
+        : cfg.todayOslo
+    const initialQuery = params.get('q') || ''
+
+    const state = {
+      mode: initialMode,
+      journey: initialJourney,
+      airport: initialAirport,
+      hub: initialHub,
+      date: initialDate,
+      query: initialQuery,
+      availableDates: [] as string[],
+      norway: {
+        loading: true,
+        error: false,
+        outOfRange: false,
+        airportLabel: '',
+        lastUpdate: '',
+        flights: [] as FlightRow[],
+      },
+      ktm: {
+        loading: true,
+        configured: true,
+        error: false,
+        outOfRange: false,
+        fetchedAt: '',
+        flights: [] as FlightRow[],
+      },
+    }
+
+    const osloClockEl = root.querySelector<HTMLElement>('[data-clock-oslo]')
+    const ktmClockEl = root.querySelector<HTMLElement>('[data-clock-ktm]')
+    const clockDiffEl = root.querySelector<HTMLElement>('[data-clock-diff]')
+    const osloWeatherEl = root.querySelector<HTMLElement>('[data-weather-oslo]')
+    const ktmWeatherEl = root.querySelector<HTMLElement>('[data-weather-ktm]')
+    const datePillsEl = root.querySelector<HTMLElement>('[data-hub-date-pills]')
+    const dateInputEl = root.querySelector<HTMLInputElement>('[data-hub-date-input]')
+    const airportEl = root.querySelector<HTMLSelectElement>('[data-hub-airport]')
+    const airportWrapEl = root.querySelector<HTMLElement>('[data-hub-airport-wrap]')
+    const searchEl = root.querySelector<HTMLInputElement>('[data-hub-search]')
+    const copyLinkBtn = root.querySelector<HTMLButtonElement>('[data-hub-copy-link]')
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-hub-refresh]')
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hub-mode]'))
+    const journeyBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-journey]'))
+    const journeyGroupEl = root.querySelector<HTMLElement>('[data-journey-group]')
+    const hubBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hub-filter]'))
+    const pulseCards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pulse-hub]'))
+
+    const panelsWrap = root.querySelector<HTMLElement>('[data-hub-panels]')
+    const norwayPanel = root.querySelector<HTMLElement>('[data-panel="norway"]')
+    const ktmPanel = root.querySelector<HTMLElement>('[data-panel="ktm"]')
+    const norwayTitleEl = root.querySelector<HTMLElement>('[data-norway-title]')
+    const norwayUpdatedEl = root.querySelector<HTMLElement>('[data-norway-updated]')
+    const norwayStatsEl = root.querySelector<HTMLElement>('[data-norway-stats]')
+    const norwayBodyEl = root.querySelector<HTMLElement>('[data-norway-body]')
+    const ktmUpdatedEl = root.querySelector<HTMLElement>('[data-ktm-updated]')
+    const ktmStatsEl = root.querySelector<HTMLElement>('[data-ktm-stats]')
+    const ktmBodyEl = root.querySelector<HTMLElement>('[data-ktm-body]')
+
+    if (airportEl) airportEl.value = state.airport
+    if (dateInputEl) dateInputEl.value = state.date
+    if (searchEl) searchEl.value = state.query
+
+    function syncUrl() {
+      const next = new URLSearchParams()
+      if (state.mode !== 'both') next.set('mode', state.mode)
+      if (state.journey !== 'all') next.set('journey', state.journey)
+      if (state.airport !== 'OSL') next.set('airport', state.airport)
+      if (state.hub !== 'nepal-transit') next.set('hub', state.hub)
+      if (state.date !== cfg.todayOslo) next.set('date', state.date)
+      if (state.query.trim()) next.set('q', state.query.trim())
+      const qs = next.toString()
+      const newUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`
+      window.history.replaceState(null, '', newUrl)
+    }
+
+    function updateClocks() {
+      const now = new Date()
+      const fmt = (tz: string) =>
+        now.toLocaleTimeString('en-GB', {timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false})
+      if (osloClockEl) osloClockEl.textContent = toDigits(fmt('Europe/Oslo'), cfg.language)
+      if (ktmClockEl) ktmClockEl.textContent = toDigits(fmt('Asia/Kathmandu'), cfg.language)
+      if (clockDiffEl) {
+        const osloParts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Oslo', timeZoneName: 'shortOffset'}).format(now)
+        const isSummer = osloParts.includes('+2')
+        clockDiffEl.textContent =
+          cfg.language === 'ne'
+            ? isSummer
+              ? '+३ घण्टा ४५ मि.'
+              : '+४ घण्टा ४५ मि.'
+            : isSummer
+              ? '+3t 45m'
+              : '+4t 45m'
+      }
+    }
+
+    async function loadWeatherMini() {
+      try {
+        const res = await fetch(`/api/weather?preset=oslo,kathmandu&lang=${cfg.language}`)
+        if (!res.ok) return
+        const data = await res.json()
+        const list = Array.isArray(data?.locations) ? data.locations : []
+        for (const loc of list) {
+          const temp = typeof loc?.current?.temperatureC === 'number' ? Math.round(loc.current.temperatureC) : null
+          if (temp === null) continue
+          const txt = `${toDigits(String(temp), cfg.language)}°C`
+          if (loc.id === 'oslo' && osloWeatherEl) osloWeatherEl.textContent = txt
+          if (loc.id === 'kathmandu' && ktmWeatherEl) ktmWeatherEl.textContent = txt
+        }
+      } catch {
+        // Non-critical progressive enhancement
+      }
+    }
+
+    function getDestinationFilter(leg: 'norway' | 'ktm'): Set<string> | null {
+      if (state.query.trim()) return null
+      if (state.hub === 'all') return null
+      if (state.hub === 'nepal-transit') {
+        return new Set(leg === 'norway' ? cfg.nepalTransitAirports : cfg.ktmTransitHubs)
+      }
+      return new Set(
+        state.hub
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
+      )
+    }
+
+    function filterLegFlights(flights: FlightRow[], leg: 'norway' | 'ktm'): FlightRow[] {
+      const destSet = getDestinationFilter(leg)
+      const q = state.query.trim().toLowerCase()
+      return flights.filter((fl) => {
+        if (state.journey === 'osl-to-ktm') {
+          if (leg === 'norway' && fl.arrDep !== 'D') return false
+          if (leg === 'ktm' && fl.arrDep !== 'A') return false
+        } else if (state.journey === 'ktm-to-osl') {
+          if (leg === 'norway' && fl.arrDep !== 'A') return false
+          if (leg === 'ktm' && fl.arrDep !== 'D') return false
+        }
+        if (destSet && destSet.size > 0 && !destSet.has(fl.airport)) return false
+        if (q) {
+          const hay = `${fl.flightId} ${fl.airline} ${fl.airlineName} ${fl.airport} ${fl.airportName} ${fl.gate || ''}`.toLowerCase()
+          if (!hay.includes(q)) return false
+        }
+        return true
+      })
+    }
+
+    function renderStats(el: HTMLElement | null, list: FlightRow[]) {
+      if (!el) return
+      const delayed = list.filter((f) => f.delayed && f.statusCode !== 'C').length
+      const cancelled = list.filter((f) => f.statusCode === 'C').length
+      const frag = document.createDocumentFragment()
+      const add = (text: string, cls = '') => {
+        const span = document.createElement('span')
+        span.className = `flight-hub__stat ${cls}`.trim()
+        span.textContent = text
+        frag.appendChild(span)
+      }
+      add(`${toDigits(String(list.length), cfg.language)} ${cfg.copy.totalCount}`)
+      if (delayed > 0) add(`${toDigits(String(delayed), cfg.language)} ${cfg.copy.delayedCount}`, 'is-delayed')
+      if (cancelled > 0) add(`${toDigits(String(cancelled), cfg.language)} ${cfg.copy.cancelledCount}`, 'is-cancelled')
+      el.replaceChildren(frag)
+    }
+
+    function renderTable(container: HTMLElement | null, list: FlightRow[], timeColLabel: string) {
+      if (!container) return
+      if (!list.length) {
+        const p = document.createElement('p')
+        p.className = 'flight-hub__msg'
+        p.textContent = cfg.copy.empty
+        container.replaceChildren(p)
+        return
+      }
+
+      const wrap = document.createElement('div')
+      wrap.className = 'flight-hub__table-wrap'
+      const table = document.createElement('table')
+      table.className = 'flight-hub__table'
+
+      const thead = document.createElement('thead')
+      const htr = document.createElement('tr')
+      for (const h of [timeColLabel, cfg.copy.colFlight, cfg.copy.colRoute, cfg.copy.colStatus, cfg.copy.colGate]) {
+        const th = document.createElement('th')
+        th.scope = 'col'
+        th.textContent = h
+        htr.appendChild(th)
+      }
+      thead.appendChild(htr)
+      table.appendChild(thead)
+
+      const tbody = document.createElement('tbody')
+      for (const fl of list.slice(0, 120)) {
+        const tr = document.createElement('tr')
+        const st = getStatusInfo(fl, cfg.language, cfg.copy)
+        if (st.tone === 'cancelled') tr.className = 'is-cancelled'
+        else if (st.tone === 'delayed') tr.className = 'is-delayed'
+
+        const tdTime = document.createElement('td')
+        tdTime.className = 'flight-hub__time-cell'
+        const hasNew =
+          Boolean(fl.statusTimeLocal) &&
+          fl.statusTimeLocal !== fl.scheduleTimeLocal &&
+          (fl.delayed || fl.statusCode === 'E')
+        const s1 = document.createElement('span')
+        s1.className = hasNew ? 'flight-hub__time-old' : 'flight-hub__time-main'
+        s1.textContent = toDigits(fl.scheduleTimeLocal, cfg.language)
+        tdTime.appendChild(s1)
+        if (hasNew && fl.statusTimeLocal) {
+          const s2 = document.createElement('span')
+          s2.className = 'flight-hub__time-new'
+          s2.textContent = toDigits(fl.statusTimeLocal, cfg.language)
+          tdTime.appendChild(s2)
+        }
+        tr.appendChild(tdTime)
+
+        const tdFl = document.createElement('td')
+        const code = document.createElement('strong')
+        code.className = 'flight-hub__fl-id'
+        code.textContent = fl.flightId
+        const air = document.createElement('span')
+        air.className = 'flight-hub__airline'
+        air.textContent = fl.airlineName
+        tdFl.append(code, air)
+        tr.appendChild(tdFl)
+
+        const tdRoute = document.createElement('td')
+        const dir = document.createElement('span')
+        dir.className = `flight-hub__dir-tag ${fl.arrDep === 'A' ? 'is-arr' : 'is-dep'}`
+        dir.textContent = fl.arrDep === 'A' ? cfg.copy.arrBadge : cfg.copy.depBadge
+        const city = document.createElement('span')
+        city.className = 'flight-hub__city'
+        city.textContent = fl.airportName !== fl.airport ? `${fl.airportName} (${fl.airport})` : fl.airport
+        tdRoute.append(dir, city)
+        tr.appendChild(tdRoute)
+
+        const tdSt = document.createElement('td')
+        const badge = document.createElement('span')
+        badge.className = `flight-hub__status flight-hub__status--${st.tone}`
+        badge.textContent = st.text
+        tdSt.appendChild(badge)
+        tr.appendChild(tdSt)
+
+        const tdGate = document.createElement('td')
+        tdGate.className = 'flight-hub__gate-cell'
+        if (fl.arrDep === 'D' && fl.gate) tdGate.textContent = `${cfg.copy.gateLabel} ${fl.gate}`
+        else if (fl.arrDep === 'A' && fl.belt) tdGate.textContent = `${cfg.copy.beltLabel} ${fl.belt}`
+        else tdGate.textContent = '—'
+        tr.appendChild(tdGate)
+
+        tbody.appendChild(tr)
+      }
+      table.appendChild(tbody)
+      wrap.appendChild(table)
+      container.replaceChildren(wrap)
+    }
+
+    function renderKtmFallback(container: HTMLElement | null) {
+      if (!container) return
+      const box = document.createElement('div')
+      box.className = 'flight-hub__fallback'
+
+      const title = document.createElement('p')
+      title.className = 'flight-hub__fallback-title'
+      title.textContent = cfg.hubCopy.ktmUnconfiguredTitle
+      const desc = document.createElement('p')
+      desc.className = 'flight-hub__fallback-desc'
+      desc.textContent = cfg.hubCopy.ktmUnconfiguredBody
+
+      const grid = document.createElement('div')
+      grid.className = 'flight-hub__quick-grid'
+      for (const fl of cfg.ktmQuickFlights) {
+        const a = document.createElement('a')
+        a.href = fl.url
+        a.target = '_blank'
+        a.rel = 'noopener noreferrer'
+        a.className = 'flight-hub__quick-card'
+
+        const idEl = document.createElement('strong')
+        idEl.textContent = fl.flightId
+        const routeEl = document.createElement('span')
+        routeEl.textContent = fl.route
+        const airEl = document.createElement('small')
+        airEl.textContent = `${fl.airline} ↗`
+        a.append(idEl, routeEl, airEl)
+        grid.appendChild(a)
+      }
+      box.append(title, desc, grid)
+      container.replaceChildren(box)
+    }
+
+    function updatePulseCards() {
+      const allCombined = [...state.norway.flights, ...state.ktm.flights]
+      const groups: Array<{key: string; codes: string[]}> = [
+        {key: 'DOH', codes: ['DOH']},
+        {key: 'DXB', codes: ['DXB', 'DWC', 'SHJ']},
+        {key: 'IST', codes: ['IST', 'SAW']},
+        {key: 'BKK', codes: ['BKK', 'DMK']},
+      ]
+      for (const g of groups) {
+        const statEl = root.querySelector<HTMLElement>(`[data-pulse-stat="${g.key}"]`)
+        if (!statEl) continue
+        const matches = allCombined.filter((f) => g.codes.includes(f.airport))
+        if (!matches.length) {
+          statEl.textContent = cfg.hubCopy.noFlightsHub
+          continue
+        }
+        const delayed = matches.filter((f) => f.delayed && f.statusCode !== 'C').length
+        const cancelled = matches.filter((f) => f.statusCode === 'C').length
+        const parts = [`${toDigits(String(matches.length), cfg.language)} ${cfg.copy.totalCount}`]
+        if (delayed > 0) parts.push(`${toDigits(String(delayed), cfg.language)} ${cfg.copy.delayedCount}`)
+        if (cancelled > 0) parts.push(`${toDigits(String(cancelled), cfg.language)} ${cfg.copy.cancelledCount}`)
+        statEl.textContent = parts.join(' · ')
+        statEl.className = `flight-hub__pulse-meta ${
+          cancelled > 0 ? 'is-cancelled' : delayed > 0 ? 'is-delayed' : 'is-ok'
+        }`
+      }
+    }
+
+    function renderDatePills() {
+      if (!datePillsEl) return
+      const dates = state.availableDates.length ? state.availableDates : [state.date]
+      const frag = document.createDocumentFragment()
+      for (const iso of dates.slice(0, 8)) {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = `flight-hub__pill ${iso === state.date ? 'is-active' : ''}`
+        btn.textContent = formatPill(iso, cfg.todayOslo, cfg.language, cfg.copy)
+        btn.addEventListener('click', () => {
+          if (state.date === iso) return
+          state.date = iso
+          if (dateInputEl) dateInputEl.value = iso
+          syncUrl()
+          void loadAll()
+        })
+        frag.appendChild(btn)
+      }
+      datePillsEl.replaceChildren(frag)
+    }
+
+    function renderAll() {
+      // Active buttons
+      modeBtns.forEach((b) => {
+        const active = b.dataset.hubMode === state.mode
+        b.classList.toggle('is-active', active)
+        b.setAttribute('aria-selected', String(active))
+      })
+      journeyBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.journey === state.journey))
+      hubBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.hubFilter === state.hub))
+      pulseCards.forEach((c) => c.classList.toggle('is-active', c.dataset.pulseHub === state.hub))
+
+      if (airportWrapEl) airportWrapEl.hidden = state.mode === 'ktm'
+      if (journeyGroupEl) journeyGroupEl.hidden = false
+      if (norwayPanel) norwayPanel.hidden = state.mode === 'ktm'
+      if (ktmPanel) ktmPanel.hidden = state.mode === 'norway'
+      if (panelsWrap) {
+        panelsWrap.classList.toggle('is-single', state.mode !== 'both')
+      }
+
+      // Render Norway panel
+      if (state.mode !== 'ktm') {
+        if (norwayTitleEl && state.norway.airportLabel) {
+          norwayTitleEl.textContent = `${state.norway.airportLabel} · ${cfg.hubCopy.legNorwayTitle}`
+        }
+        if (state.norway.loading) {
+          if (norwayStatsEl) norwayStatsEl.textContent = ''
+          if (norwayBodyEl) norwayBodyEl.innerHTML = `<p class="flight-hub__msg">${cfg.copy.loading}</p>`
+        } else if (state.norway.error) {
+          if (norwayStatsEl) norwayStatsEl.textContent = ''
+          if (norwayBodyEl) norwayBodyEl.innerHTML = `<p class="flight-hub__msg is-err">${cfg.copy.error}</p>`
+        } else if (state.norway.outOfRange) {
+          if (norwayStatsEl) norwayStatsEl.textContent = ''
+          if (norwayBodyEl) norwayBodyEl.innerHTML = `<p class="flight-hub__msg is-warn">${cfg.copy.outOfRange}</p>`
+        } else {
+          const list = filterLegFlights(state.norway.flights, 'norway')
+          renderStats(norwayStatsEl, list)
+          renderTable(norwayBodyEl, list, cfg.copy.colTime)
+        }
+      }
+
+      // Render KTM panel
+      if (state.mode !== 'norway') {
+        if (state.ktm.loading) {
+          if (ktmStatsEl) ktmStatsEl.textContent = ''
+          if (ktmBodyEl) ktmBodyEl.innerHTML = `<p class="flight-hub__msg">${cfg.copy.loading}</p>`
+        } else if (state.ktm.error) {
+          if (ktmStatsEl) ktmStatsEl.textContent = ''
+          if (ktmBodyEl) ktmBodyEl.innerHTML = `<p class="flight-hub__msg is-err">${cfg.hubCopy.ktmError}</p>`
+        } else if (!state.ktm.configured) {
+          if (ktmStatsEl) ktmStatsEl.textContent = ''
+          renderKtmFallback(ktmBodyEl)
+        } else if (state.ktm.outOfRange) {
+          if (ktmStatsEl) ktmStatsEl.textContent = ''
+          if (ktmBodyEl) ktmBodyEl.innerHTML = `<p class="flight-hub__msg is-warn">${cfg.copy.outOfRange}</p>`
+        } else {
+          const list = filterLegFlights(state.ktm.flights, 'ktm')
+          renderStats(ktmStatsEl, list)
+          renderTable(ktmBodyEl, list, cfg.hubCopy.ktmTimeCol)
+        }
+      }
+
+      updatePulseCards()
+    }
+
+    async function loadNorway() {
+      state.norway.loading = true
+      state.norway.error = false
+      renderAll()
+      try {
+        const qs = new URLSearchParams({airport: state.airport, date: state.date, lang: cfg.language})
+        const res = await fetch(`/api/flights?${qs.toString()}`)
+        if (!res.ok) throw new Error('HTTP')
+        const data = await res.json()
+        if (!data?.ok) throw new Error('payload')
+        state.availableDates = Array.isArray(data.availableDates) ? data.availableDates : state.availableDates
+        state.norway.airportLabel = data.airportLabel || state.airport
+        state.norway.flights = Array.isArray(data.flights) ? data.flights : []
+        state.norway.outOfRange = Boolean(data.outOfRange)
+        state.norway.lastUpdate = data.lastUpdate || data.fetchedAt || ''
+        if (dateInputEl) {
+          if (data.minDate) dateInputEl.min = data.minDate
+          if (data.maxDate) dateInputEl.max = data.maxDate
+          dateInputEl.value = state.date
+        }
+        if (norwayUpdatedEl && state.norway.lastUpdate) {
+          const dt = new Date(state.norway.lastUpdate)
+          if (!Number.isNaN(dt.getTime())) {
+            const hhmm = dt.toLocaleTimeString('en-GB', {
+              timeZone: 'Europe/Oslo',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })
+            norwayUpdatedEl.textContent = `${cfg.copy.updatedAt}: ${toDigits(hhmm, cfg.language)}`
+          }
+        }
+        state.norway.loading = false
+        renderDatePills()
+        renderAll()
+      } catch {
+        state.norway.loading = false
+        state.norway.error = true
+        renderAll()
+      }
+    }
+
+    async function loadKtm() {
+      state.ktm.loading = true
+      state.ktm.error = false
+      renderAll()
+      try {
+        const qs = new URLSearchParams({date: state.date, lang: cfg.language})
+        const res = await fetch(`/api/flights/ktm?${qs.toString()}`)
+        if (!res.ok) throw new Error('HTTP')
+        const data = await res.json()
+        if (!data?.ok) throw new Error('payload')
+        state.ktm.configured = Boolean(data.configured)
+        state.ktm.flights = Array.isArray(data.flights) ? data.flights : []
+        state.ktm.outOfRange = Boolean(data.outOfRange)
+        state.ktm.fetchedAt = data.fetchedAt || ''
+        if (!state.availableDates.length && Array.isArray(data.availableDates)) {
+          state.availableDates = data.availableDates
+          renderDatePills()
+        }
+        if (ktmUpdatedEl && state.ktm.fetchedAt && state.ktm.configured) {
+          const dt = new Date(state.ktm.fetchedAt)
+          if (!Number.isNaN(dt.getTime())) {
+            const hhmm = dt.toLocaleTimeString('en-GB', {
+              timeZone: 'Asia/Kathmandu',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            })
+            ktmUpdatedEl.textContent = `${cfg.copy.updatedAt}: ${toDigits(hhmm, cfg.language)}`
+          }
+        }
+        state.ktm.loading = false
+        renderAll()
+      } catch {
+        state.ktm.loading = false
+        state.ktm.error = true
+        renderAll()
+      }
+    }
+
+    async function loadAll() {
+      const jobs: Promise<void>[] = []
+      if (state.mode !== 'ktm') jobs.push(loadNorway())
+      if (state.mode !== 'norway') jobs.push(loadKtm())
+      await Promise.all(jobs)
+    }
+
+    modeBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const next = (btn.dataset.hubMode || 'both') as 'both' | 'norway' | 'ktm'
+        if (state.mode === next) return
+        state.mode = next
+        syncUrl()
+        void loadAll()
+      }),
+    )
+
+    journeyBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.journey = (btn.dataset.journey || 'all') as 'all' | 'osl-to-ktm' | 'ktm-to-osl'
+        syncUrl()
+        renderAll()
+      }),
+    )
+
+    hubBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.hub = btn.dataset.hubFilter || 'all'
+        syncUrl()
+        renderAll()
+      }),
+    )
+
+    pulseCards.forEach((card) =>
+      card.addEventListener('click', () => {
+        const target = card.dataset.pulseHub || 'nepal-transit'
+        state.hub = state.hub === target ? 'nepal-transit' : target
+        syncUrl()
+        renderAll()
+      }),
+    )
+
+    dateInputEl?.addEventListener('change', () => {
+      if (!dateInputEl.value) return
+      state.date = dateInputEl.value
+      syncUrl()
+      void loadAll()
+    })
+
+    airportEl?.addEventListener('change', () => {
+      state.airport = airportEl.value
+      syncUrl()
+      void loadNorway()
+    })
+
+    searchEl?.addEventListener('input', () => {
+      state.query = searchEl.value
+      syncUrl()
+      renderAll()
+    })
+
+    refreshBtn?.addEventListener('click', () => {
+      void loadAll()
+    })
+
+    copyLinkBtn?.addEventListener('click', async () => {
+      syncUrl()
+      try {
+        await navigator.clipboard.writeText(window.location.href)
+        const prev = copyLinkBtn.textContent
+        copyLinkBtn.textContent = cfg.hubCopy.copiedLink
+        setTimeout(() => {
+          copyLinkBtn.textContent = prev || cfg.hubCopy.copyLink
+        }, 2000)
+      } catch {
+        // ignore clipboard denial
+      }
+    })
+
+    updateClocks()
+    setInterval(updateClocks, 30_000)
+    void loadWeatherMini()
+    void loadAll()
+  })
+</script>
+
+<style>
+  .flight-hub {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .flight-hub__pulse-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .flight-hub__clocks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .flight-hub__clock-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+
+  .flight-hub__clock-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .flight-hub__clock-time {
+    font-size: 0.98rem;
+    color: var(--civic-deep);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-hub__weather-mini {
+    font-size: 0.8rem;
+    color: var(--civic);
+    font-weight: 700;
+  }
+
+  .flight-hub__clock-diff {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .flight-hub__top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .flight-hub__action-btn {
+    padding: 0.42rem 0.88rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .flight-hub__action-btn--primary {
+    background: var(--civic-deep);
+    border-color: var(--civic-deep);
+    color: #ffffff;
+  }
+
+  .flight-hub__mode-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .flight-hub__mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .flight-hub__mode-tab {
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .flight-hub__mode-tab.is-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+
+  .flight-hub__journey-group {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .flight-hub__seg {
+    padding: 0.42rem 0.78rem;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .flight-hub__seg + .flight-hub__seg {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .flight-hub__seg.is-active {
+    background: var(--civic-deep);
+    color: #ffffff;
+  }
+
+  .flight-hub__datebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+
+  .flight-hub__date-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .flight-hub :global(.flight-hub__pill) {
+    padding: 0.32rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .flight-hub :global(.flight-hub__pill.is-active) {
+    background: var(--civic-deep);
+    border-color: var(--civic-deep);
+    color: #ffffff;
+  }
+
+  .flight-hub__date-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub__date-picker input[type='date'] {
+    padding: 0.3rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font: inherit;
+  }
+
+  .flight-hub__controls {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.65rem;
+    align-items: center;
+  }
+
+  .flight-hub__select-wrap select,
+  .flight-hub__search {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+  }
+
+  .flight-hub__hub-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .flight-hub__chip {
+    padding: 0.32rem 0.76rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .flight-hub__chip.is-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+
+  .flight-hub__summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .flight-hub__pulse-card {
+    display: grid;
+    gap: 0.25rem;
+    text-align: left;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .flight-hub__pulse-card:hover,
+  .flight-hub__pulse-card.is-active {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+
+  .flight-hub__pulse-city {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub__pulse-city small {
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-inline-start: 0.2rem;
+  }
+
+  .flight-hub__pulse-meta {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .flight-hub__pulse-meta.is-ok { color: #027a48; }
+  .flight-hub__pulse-meta.is-delayed { color: #b45309; }
+  .flight-hub__pulse-meta.is-cancelled { color: #b42318; }
+
+  .flight-hub__panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    align-items: start;
+  }
+
+  .flight-hub__panels.is-single {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-hub__panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    min-width: 0;
+  }
+
+  .flight-hub__panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .flight-hub__panel-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub__panel-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .flight-hub__panel-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .flight-hub__live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: #ecfdf3;
+    border: 1px solid #abefc6;
+    color: #027a48;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .flight-hub__live-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: #12b76a;
+  }
+
+  .flight-hub__updated-text {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .flight-hub__stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .flight-hub :global(.flight-hub__stat) {
+    padding: 0.2rem 0.62rem;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub :global(.flight-hub__stat.is-delayed) {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+
+  .flight-hub :global(.flight-hub__stat.is-cancelled) {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+
+  .flight-hub :global(.flight-hub__table-wrap) {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .flight-hub :global(.flight-hub__table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  .flight-hub :global(.flight-hub__table th) {
+    text-align: left;
+    padding: 0.52rem 0.6rem;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .flight-hub :global(.flight-hub__table td) {
+    padding: 0.58rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .flight-hub :global(.flight-hub__table tbody tr:last-child td) {
+    border-bottom: none;
+  }
+
+  .flight-hub :global(.flight-hub__table tbody tr.is-delayed) {
+    background: #fffbeb;
+  }
+
+  .flight-hub :global(.flight-hub__table tbody tr.is-cancelled) {
+    background: #fef2f2;
+  }
+
+  .flight-hub :global(.flight-hub__time-main) {
+    font-weight: 800;
+    color: var(--civic-deep);
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flight-hub :global(.flight-hub__time-old) {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    display: block;
+  }
+
+  .flight-hub :global(.flight-hub__time-new) {
+    font-weight: 800;
+    color: #b45309;
+    display: block;
+  }
+
+  .flight-hub :global(.flight-hub__fl-id) {
+    display: block;
+    font-weight: 800;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub :global(.flight-hub__airline) {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .flight-hub :global(.flight-hub__dir-tag) {
+    display: inline-block;
+    padding: 0.12rem 0.42rem;
+    border-radius: 0.32rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-inline-end: 0.4rem;
+  }
+
+  .flight-hub :global(.flight-hub__dir-tag.is-arr) {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .flight-hub :global(.flight-hub__dir-tag.is-dep) {
+    background: #ede9fe;
+    color: #6d28d9;
+  }
+
+  .flight-hub :global(.flight-hub__city) {
+    font-weight: 600;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub :global(.flight-hub__status) {
+    display: inline-flex;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .flight-hub :global(.flight-hub__status--scheduled) {
+    background: var(--surface-muted);
+    color: var(--civic-deep);
+    border: 1px solid var(--border);
+  }
+
+  .flight-hub :global(.flight-hub__status--arrived),
+  .flight-hub :global(.flight-hub__status--departed) {
+    background: #ecfdf3;
+    color: #027a48;
+    border: 1px solid #abefc6;
+  }
+
+  .flight-hub :global(.flight-hub__status--delayed) {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+
+  .flight-hub :global(.flight-hub__status--cancelled) {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+  }
+
+  .flight-hub :global(.flight-hub__gate-cell) {
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .flight-hub :global(.flight-hub__msg) {
+    margin: 0;
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .flight-hub :global(.flight-hub__msg.is-warn) {
+    background: #fffbeb;
+    color: #92400e;
+  }
+
+  .flight-hub :global(.flight-hub__msg.is-err) {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .flight-hub :global(.flight-hub__fallback) {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+    border: 1px dashed var(--border-strong);
+  }
+
+  .flight-hub :global(.flight-hub__fallback-title) {
+    margin: 0;
+    font-weight: 800;
+    color: var(--civic-deep);
+    font-size: 0.95rem;
+  }
+
+  .flight-hub :global(.flight-hub__fallback-desc) {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .flight-hub :global(.flight-hub__quick-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.55rem;
+  }
+
+  .flight-hub :global(.flight-hub__quick-card) {
+    display: grid;
+    gap: 0.12rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub :global(.flight-hub__quick-card:hover) {
+    border-color: var(--brand);
+  }
+
+  .flight-hub :global(.flight-hub__quick-card strong) {
+    font-size: 0.94rem;
+  }
+
+  .flight-hub :global(.flight-hub__quick-card span) {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .flight-hub :global(.flight-hub__quick-card small) {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--brand);
+    margin-top: 0.15rem;
+  }
+
+  .flight-hub__panel-foot {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .flight-hub__panel-foot a {
+    color: var(--civic);
+    font-weight: 600;
+  }
+
+  .flight-hub__ktm-links-box {
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+  }
+
+  .flight-hub__ktm-links-title {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--civic-deep);
+  }
+
+  .flight-hub__ktm-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .flight-hub__ktm-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.38rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--civic-deep);
+    font-size: 0.83rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .flight-hub__ktm-links a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  @media (max-width: 68rem) {
+    .flight-hub__panels {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .flight-hub__summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .flight-hub__controls {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

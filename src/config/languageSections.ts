@@ -7,12 +7,13 @@ export type SiteSection =
   | 'directory'
   | 'forum'
   | 'stats'
+  | 'flights'
 
 // The Norwegian site currently publishes News only. Re-enable a section here
 // when Norwegian content for it exists.
 const enabledSections: Record<SupportedLanguage, Record<SiteSection, boolean>> = {
-  ne: {news: true, information: true, events: true, directory: true, forum: true, stats: true},
-  nb: {news: true, information: false, events: false, directory: false, forum: false, stats: false},
+  ne: {news: true, information: true, events: true, directory: true, forum: true, stats: true, flights: true},
+  nb: {news: true, information: false, events: false, directory: false, forum: false, stats: false, flights: false},
 }
 
 export const isSectionEnabled = (
@@ -30,6 +31,7 @@ const pathSections: Record<string, SiteSection> = {
   events: 'events',
   directory: 'directory',
   stats: 'stats',
+  flights: 'flights',
   classifieds: 'forum',
 }
 
