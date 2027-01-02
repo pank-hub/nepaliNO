@@ -204,8 +204,6 @@ const clientPayload = JSON.stringify({
 </figure>
 
 <script>
-  const NE_MONTHS = ['जन', 'फेब्रु', 'मार्च', 'अप्रिल', 'मे', 'जुन', 'जुलाई', 'अग', 'सेप्टे', 'अक्टो', 'नोभे', 'डिसे']
-  const NB_MONTHS = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des']
   const NE_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९']
 
   function toLocalDigits(str: string, lang: string): string {
@@ -226,11 +224,9 @@ const clientPayload = JSON.stringify({
     copy: Record<string, string>,
   ): string {
     const [, m, d] = iso.split('-').map(Number)
-    const monthName = (lang === 'ne' ? NE_MONTHS : NB_MONTHS)[m - 1] || ''
-    const shortDate =
-      lang === 'ne'
-        ? `${toLocalDigits(String(d), 'ne')} ${monthName}`
-        : `${d}. ${monthName}`
+    const dd = String(d).padStart(2, '0')
+    const mm = String(m).padStart(2, '0')
+    const shortDate = toLocalDigits(`${dd}.${mm}`, lang)
     if (iso === todayIso) return `${copy.today} (${shortDate})`
     if (iso === addDaysIso(todayIso, 1)) return `${copy.tomorrow} (${shortDate})`
     if (iso === addDaysIso(todayIso, -1)) return `${copy.yesterday} (${shortDate})`
@@ -580,7 +576,8 @@ const clientPayload = JSON.stringify({
               minute: '2-digit',
               hour12: false,
             })
-            updatedEl.textContent = `${cfg.copy.updatedAt}: ${toLocalDigits(hhmm, cfg.language)} (Oslo)`
+            const tzLabel = cfg.language === 'ne' ? 'ओस्लो' : 'Oslo'
+            updatedEl.textContent = `${cfg.copy.updatedAt}: ${toLocalDigits(hhmm, cfg.language)} (${tzLabel})`
           }
         }
 

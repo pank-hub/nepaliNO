@@ -32,33 +32,33 @@ export const NEPAL_TRANSIT_AIRPORTS = [
 ] as const
 
 export const NORWEGIAN_AIRPORTS: readonly AvinorAirportOption[] = [
-  {code: 'OSL', labelNe: 'ओस्लो गार्देरमुएन (OSL)', labelNb: 'Oslo lufthavn (OSL)', shortLabel: 'OSL'},
-  {code: 'BGO', labelNe: 'बेर्गेन फ्लेसलान (BGO)', labelNb: 'Bergen lufthavn (BGO)', shortLabel: 'BGO'},
-  {code: 'TRD', labelNe: 'त्रोन्हाइम भारनेस (TRD)', labelNb: 'Trondheim lufthavn (TRD)', shortLabel: 'TRD'},
-  {code: 'SVG', labelNe: 'स्ताभाङ्गेर सोला (SVG)', labelNb: 'Stavanger lufthavn (SVG)', shortLabel: 'SVG'},
-  {code: 'TOS', labelNe: 'त्रोम्सो लाङ्नेस (TOS)', labelNb: 'Tromsø lufthavn (TOS)', shortLabel: 'TOS'},
-  {code: 'BOO', labelNe: 'बुद्यो (BOO)', labelNb: 'Bodø lufthavn (BOO)', shortLabel: 'BOO'},
-  {code: 'KRS', labelNe: 'क्रिस्टियानसान (KRS)', labelNb: 'Kristiansand lufthavn (KRS)', shortLabel: 'KRS'},
-  {code: 'AES', labelNe: 'ओलेसुन (AES)', labelNb: 'Ålesund lufthavn (AES)', shortLabel: 'AES'},
-  {code: 'EVE', labelNe: 'हार्स्ता/नार्भिक (EVE)', labelNb: 'Harstad/Narvik (EVE)', shortLabel: 'EVE'},
-  {code: 'ALF', labelNe: 'आल्ता (ALF)', labelNb: 'Alta lufthavn (ALF)', shortLabel: 'ALF'},
-  {code: 'HAU', labelNe: 'हाउगेसुन (HAU)', labelNb: 'Haugesund lufthavn (HAU)', shortLabel: 'HAU'},
-  {code: 'MOL', labelNe: 'मोल्दे (MOL)', labelNb: 'Molde lufthavn (MOL)', shortLabel: 'MOL'},
+  {code: 'OSL', labelNe: 'ओस्लो', labelNb: 'Oslo', shortLabel: 'OSL'},
+  {code: 'BGO', labelNe: 'बेर्गेन', labelNb: 'Bergen', shortLabel: 'BGO'},
+  {code: 'TRD', labelNe: 'त्रोन्हाइम', labelNb: 'Trondheim', shortLabel: 'TRD'},
+  {code: 'SVG', labelNe: 'स्ताभाङ्गेर', labelNb: 'Stavanger', shortLabel: 'SVG'},
+  {code: 'TOS', labelNe: 'त्रोम्स्यो', labelNb: 'Tromsø', shortLabel: 'TOS'},
+  {code: 'BOO', labelNe: 'बुद्यो', labelNb: 'Bodø', shortLabel: 'BOO'},
+  {code: 'KRS', labelNe: 'क्रिस्टियानसान', labelNb: 'Kristiansand', shortLabel: 'KRS'},
+  {code: 'AES', labelNe: 'ओलेसुन', labelNb: 'Ålesund', shortLabel: 'AES'},
+  {code: 'EVE', labelNe: 'हार्स्ता / नार्भिक', labelNb: 'Harstad/Narvik', shortLabel: 'EVE'},
+  {code: 'ALF', labelNe: 'आल्ता', labelNb: 'Alta', shortLabel: 'ALF'},
+  {code: 'HAU', labelNe: 'हाउगेसुन', labelNb: 'Haugesund', shortLabel: 'HAU'},
+  {code: 'MOL', labelNe: 'मोल्दे', labelNb: 'Molde', shortLabel: 'MOL'},
 ]
 
 const CURATED_AIRPORTS: Record<string, {ne: string; nb: string}> = {
-  DOH: {ne: 'दोहा (कतार)', nb: 'Doha'},
-  DXB: {ne: 'दुबई (यूएई)', nb: 'Dubai'},
-  DWC: {ne: 'दुबई अल मक्तुम', nb: 'Dubai Al Maktoum'},
-  AUH: {ne: 'अबुधाबी (यूएई)', nb: 'Abu Dhabi'},
-  IST: {ne: 'इस्तानबुल (टर्की)', nb: 'Istanbul'},
-  SAW: {ne: 'इस्तानबुल साबिहा', nb: 'Istanbul Sabiha Gökçen'},
-  BKK: {ne: 'बैंकक (थाइल्यान्ड)', nb: 'Bangkok'},
-  DEL: {ne: 'नयाँ दिल्ली (भारत)', nb: 'New Delhi'},
-  BOM: {ne: 'मुम्बई (भारत)', nb: 'Mumbai'},
-  KTM: {ne: 'काठमाडौँ (नेपाल)', nb: 'Katmandu'},
-  LHR: {ne: 'लन्डन हिथ्रो', nb: 'London Heathrow'},
-  LGW: {ne: 'लन्डन ग्याटविक', nb: 'London Gatwick'},
+  DOH: {ne: 'दोहा', nb: 'Doha'},
+  DXB: {ne: 'दुबई', nb: 'Dubai'},
+  DWC: {ne: 'दुबई', nb: 'Dubai'},
+  AUH: {ne: 'अबुधाबी', nb: 'Abu Dhabi'},
+  IST: {ne: 'इस्तानबुल', nb: 'Istanbul'},
+  SAW: {ne: 'इस्तानबुल', nb: 'Istanbul'},
+  BKK: {ne: 'बैंकक', nb: 'Bangkok'},
+  DEL: {ne: 'नयाँ दिल्ली', nb: 'New Delhi'},
+  BOM: {ne: 'मुम्बई', nb: 'Mumbai'},
+  KTM: {ne: 'काठमाडौँ', nb: 'Katmandu'},
+  LHR: {ne: 'लन्डन', nb: 'London'},
+  LGW: {ne: 'लन्डन', nb: 'London'},
   AMS: {ne: 'एम्स्टर्डम', nb: 'Amsterdam'},
   FRA: {ne: 'फ्र्याङ्कफर्ट', nb: 'Frankfurt'},
   MUC: {ne: 'म्युनिख', nb: 'München'},
@@ -71,8 +71,14 @@ const CURATED_AIRPORTS: Record<string, {ne: string; nb: string}> = {
   BGO: {ne: 'बेर्गेन', nb: 'Bergen'},
   TRD: {ne: 'त्रोन्हाइम', nb: 'Trondheim'},
   SVG: {ne: 'स्ताभाङ्गेर', nb: 'Stavanger'},
-  TOS: {ne: 'त्रोम्सो', nb: 'Tromsø'},
+  TOS: {ne: 'त्रोम्स्यो', nb: 'Tromsø'},
   BOO: {ne: 'बुद्यो', nb: 'Bodø'},
+  KRS: {ne: 'क्रिस्टियानसान', nb: 'Kristiansand'},
+  AES: {ne: 'ओलेसुन', nb: 'Ålesund'},
+  EVE: {ne: 'हार्स्ता / नार्भिक', nb: 'Harstad/Narvik'},
+  ALF: {ne: 'आल्ता', nb: 'Alta'},
+  HAU: {ne: 'हाउगेसुन', nb: 'Haugesund'},
+  MOL: {ne: 'मोल्दे', nb: 'Molde'},
 }
 
 const CURATED_AIRLINES: Record<string, string> = {
@@ -165,7 +171,7 @@ export function getAirportLabel(code: string, language: FlightLanguage): string 
   const found = NORWEGIAN_AIRPORTS.find((a) => a.code === upper)
   if (found) return language === 'ne' ? found.labelNe : found.labelNb
   const curated = CURATED_AIRPORTS[upper]
-  if (curated) return `${language === 'ne' ? curated.ne : curated.nb} (${upper})`
+  if (curated) return language === 'ne' ? curated.ne : curated.nb
   return upper
 }
 
@@ -494,8 +500,8 @@ export function getFlightBoardCopy(language: FlightLanguage) {
     today: 'आज',
     tomorrow: 'भोलि',
     yesterday: 'हिजो',
-    airportLabel: 'विमानस्थल',
-    searchPlaceholder: 'उडान नम्बर (QR175, EK159), एयरलाइन्स वा सहर खोज्नुहोस्…',
+    airportLabel: 'सहर',
+    searchPlaceholder: 'उडान नम्बर (QR175, EK159), एयरलाइन्स वा सहर खोज्नुस्…',
     filterNepalTransit: 'नेपाल ट्रान्जिट (DOH/DXB/IST)',
     filterDoha: 'दोहा (DOH)',
     filterDubai: 'दुबई (DXB)',
@@ -523,7 +529,7 @@ export function getFlightBoardCopy(language: FlightLanguage) {
     outOfRange:
       'आभिनोरले हाल आगामी करिब एक हप्ताको मात्र लाइभ तालिका दिन्छ। कृपया उपलब्ध मिति छान्नुहोस् वा सम्बन्धित एयरलाइन्समा हेर्नुहोस्।',
     error: 'अहिले आभिनोरबाट लाइभ उडान डेटा प्राप्त गर्न सकिएन। कृपया केही बेरमा पुनः प्रयास गर्नुहोस्।',
-    refresh: 'ताजा गर्नुहोस्',
+    refresh: 'रिफ्रेश गर्नुस्',
     updatedAt: 'अद्यावधिक',
     totalCount: 'उडान',
     delayedCount: 'ढिलाइ',
